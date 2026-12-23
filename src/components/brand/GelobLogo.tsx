@@ -43,8 +43,13 @@ export const GelobWordmark: React.FC<{ compact?: boolean }> = ({ compact = false
   <div className="flex items-center gap-3 min-w-0">
     <GelobAppIcon size={32} className="shrink-0" />
     {!compact && (
-      <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap">
-        GELOB
+      <span className="flex flex-col whitespace-nowrap">
+        <span className="font-display text-lg leading-tight font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          GELOB
+        </span>
+        <span className="text-xs leading-tight font-medium text-slate-600 dark:text-slate-300">
+          by <span className="font-semibold text-red-600 dark:text-red-400">RED LEAD</span>
+        </span>
       </span>
     )}
   </div>
