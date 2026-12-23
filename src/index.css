@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* GELOB SaaS Visual Tokens — Light Mode */
+    --gelob-bg: #f4f7fb;
+    --gelob-surface: #ffffff;
+    --gelob-surface-alt: #eef2f8;
+    --gelob-border: #e2e8f0;
+    --gelob-accent: #2563eb;
+    --gelob-accent-hover: #1d4ed8;
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* GELOB SaaS Visual Tokens — Azul Noche */
+    --gelob-bg: #070d1b;
+    --gelob-surface: #0e1629;
+    --gelob-surface-alt: #131e36;
+    --gelob-border: #1e2d4a;
+    --gelob-accent: #3b82f6;
+    --gelob-accent-hover: #2563eb;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--gelob-bg);
+  }
+
+  body {
+    background-color: var(--gelob-bg);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    letter-spacing: 0.02em;
+  }
+
+  .dark tbody tr:hover {
+    background-color: rgba(19, 30, 54, 0.45);
+  }
+
+  tbody tr {
+    transition: background-color 140ms ease;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle SaaS scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.28);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.48);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.gelob-night-bg {
+  background-color: var(--gelob-bg);
+}
+
+.gelob-surface {
+  background-color: var(--gelob-surface);
+  border-color: var(--gelob-border);
+}
+
+@keyframes gelobFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gelob-enter {
+  animation: gelobFadeSlide 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

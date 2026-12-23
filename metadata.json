@@ -1,0 +1,6 @@
+{
+  "name": "GELOB",
+  "description": "GELOB — Plataforma internacional de inteligencia artificial, marketing, publicidad y generación de oportunidades comerciales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

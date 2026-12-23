@@ -1,0 +1,1335 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe workspace profile and mode preference for an authenticated GELOB user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "defaultProfileMode": {
+          "type": "string",
+          "enum": ["emprendedor", "empresa"]
+        },
+        "activeOrganizationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "defaultProfileMode",
+        "activeOrganizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivatePii": {
+      "title": "UserPrivatePii",
+      "description": "Isolated private PII document storing the user's verified email address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Independent GELOB tenant organization isolated from BELIRA and other tenants.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["emprendedor", "empresa"]
+        },
+        "defaultCurrency": {
+          "type": "string",
+          "enum": ["USD", "ARS", "EUR", "MXN", "BRL"]
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "enum": ["es", "en", "pt"]
+        },
+        "brandsCount": {
+          "type": "integer"
+        },
+        "branchesCount": {
+          "type": "integer"
+        },
+        "isolationStatus": {
+          "type": "string",
+          "enum": ["aislado_gelob"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ownerId",
+        "mode",
+        "defaultCurrency",
+        "defaultLanguage",
+        "brandsCount",
+        "branchesCount",
+        "isolationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "RBAC membership record scoped strictly to one organization.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "editor", "viewer"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "canApproveSpend": {
+          "type": "boolean"
+        },
+        "sourceInviteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "orgId",
+        "displayName",
+        "email",
+        "role",
+        "status",
+        "canApproveSpend",
+        "sourceInviteId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrganizationInvitation": {
+      "title": "OrganizationInvitation",
+      "description": "Controlled invitation allowing a verified user to join an organization with an assigned role.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "editor", "viewer"]
+        },
+        "canApproveSpend": {
+          "type": "boolean"
+        },
+        "invitedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "revoked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orgId",
+        "orgName",
+        "email",
+        "role",
+        "canApproveSpend",
+        "invitedByUid",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BriefDraft": {
+      "title": "BriefDraft",
+      "description": "Commercial goal draft persisted inside an organization workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profileMode": {
+          "type": "string",
+          "enum": ["emprendedor", "empresa"]
+        },
+        "offeringName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sectorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "customSectorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "locationScope": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "ARS", "EUR", "MXN", "BRL"]
+        },
+        "estimatedTicket": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "budgetMin": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "budgetMax": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "useBudgetRange": {
+          "type": "boolean"
+        },
+        "commercialObjective": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orgId",
+        "createdByUid",
+        "profileMode",
+        "offeringName",
+        "sectorId",
+        "customSectorName",
+        "locationScope",
+        "currency",
+        "estimatedTicket",
+        "budgetMin",
+        "budgetMax",
+        "useBudgetRange",
+        "commercialObjective",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable organization governance and security audit event.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orgId",
+        "actorUid",
+        "actorEmail",
+        "action",
+        "targetId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "UserOrgMembership": {
+      "title": "UserOrgMembership",
+      "description": "User-owned index of organizations the user belongs to, enabling secure owner-scoped list queries.",
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "editor", "viewer"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["emprendedor", "empresa"]
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orgId", "orgName", "role", "mode", "joinedAt", "updatedAt"]
+    },
+    "AssistantPlan": {
+      "title": "AssistantPlan",
+      "description": "Persisted HACÉLO POR MÍ commercial plan, follow-up answers, and explicit user approvals scoped to an organization.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profileMode": {
+          "type": "string",
+          "enum": ["emprendedor", "empresa"]
+        },
+        "modelUsed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "planPayload": {
+          "type": "object"
+        },
+        "followUpAnswers": {
+          "type": "array"
+        },
+        "approvedIds": {
+          "type": "array"
+        },
+        "rejectedIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orgId",
+        "createdByUid",
+        "profileMode",
+        "modelUsed",
+        "planPayload",
+        "followUpAnswers",
+        "approvedIds",
+        "rejectedIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MarketReport": {
+      "title": "MarketReport",
+      "description": "Market research report grounded with verifiable web sources and explicit AI estimate separation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sectorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locationScope": { "type": "string", "maxLength": 160 },
+        "priceReference": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "confirmedFacts": { "type": "array" },
+        "aiEstimates": { "type": "array" },
+        "competitors": { "type": "array" },
+        "opportunities": { "type": "array" },
+        "sources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "sectorName", "locationScope", "priceReference", "summary", "confirmedFacts", "aiEstimates", "competitors", "opportunities", "sources", "createdAt", "updatedAt"]
+    },
+    "SectorConfig": {
+      "title": "SectorConfig",
+      "description": "Dynamic industry sector configuration for qualification axes, progressive questions, and budget criteria.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qualificationAxes": { "type": "array" },
+        "progressiveQuestions": { "type": "array" },
+        "useBudgetRange": { "type": "boolean" },
+        "minBudget": { "type": "string", "maxLength": 40 },
+        "maxBudget": { "type": "string", "maxLength": 40 },
+        "disqualifiers": { "type": "array" },
+        "subSectors": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "name", "category", "qualificationAxes", "progressiveQuestions", "useBudgetRange", "minBudget", "maxBudget", "disqualifiers", "createdAt", "updatedAt"]
+    },
+    "OrganizationLead": {
+      "title": "OrganizationLead",
+      "description": "Isolated Layer B private lead record with 0-100 compatibility scoring and attribution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "sectorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "location": { "type": "string", "maxLength": 120 },
+        "declaredBudget": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "urgency": { "type": "string", "enum": ["inmediata", "30_dias", "90_dias", "explorando"] },
+        "originChannel": { "type": "string", "enum": ["whatsapp", "instagram", "facebook", "formulario", "manual"] },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "consentRecorded": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["declarado", "corroborado", "formalmente_verificado", "inferido", "verificado"] },
+        "pipelineStage": { "type": "string", "enum": ["nuevo", "pendiente_validacion", "en_evaluacion", "calificado", "premium", "en_seguimiento", "reunion_coordinada", "propuesta_enviada", "negociacion", "venta_concretada", "no_calificado", "descartado", "sin_respuesta", "contactado", "en_negociacion", "vendido"] },
+        "closedRevenue": { "type": "number" },
+        "score": { "type": "integer" },
+        "priorityLabel": { "type": "string", "enum": ["prioridad_alta", "potencial", "requiere_seguimiento", "no_calificado"] },
+        "scoreBreakdown": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "capitalState": { "type": "string", "enum": ["liquido_disponible_hoy", "capital_conseguible_futuro", "comprometido_otro_proyecto", "sujeto_a_venta_pendiente", "financiacion_solicitada", "financiacion_aprobada", "sin_capital_suficiente", "no_informado"] },
+        "leadCategory": { "type": "string", "enum": ["premium", "calificado", "en_desarrollo", "no_calificado", "invalido", "pendiente_validacion"] },
+        "meetsMandatoryRequirements": { "type": "boolean" },
+        "disqualificationReason": { "type": "string", "maxLength": 400 },
+        "missingData": { "type": "array" },
+        "confidenceLevel": { "type": "string", "enum": ["alto", "medio", "bajo"] },
+        "evaluatedAt": { "type": "string", "maxLength": 64 },
+        "interestNotes": { "type": "string", "maxLength": 500 },
+        "assignedToEmail": { "type": "string", "maxLength": 180 },
+        "nextAction": { "type": "string", "maxLength": 240 },
+        "nextActionDate": { "type": "string", "maxLength": 64 },
+        "tags": { "type": "array" },
+        "communications": { "type": "array" },
+        "utmSource": { "type": "string", "maxLength": 80 },
+        "utmMedium": { "type": "string", "maxLength": 80 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "utmContent": { "type": "string", "maxLength": 120 },
+        "fbclid": { "type": "string", "maxLength": 160 },
+        "gclid": { "type": "string", "maxLength": 160 },
+        "funnelId": { "type": "string", "maxLength": 128 },
+        "conversionSyncStatus": { "type": "string", "enum": ["no_enviada", "lista_para_envio", "meta_capi_enviada", "ga4_enviada"] },
+        "conversionSyncedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "fullName", "email", "phone", "sectorId", "location", "declaredBudget", "currency", "urgency", "originChannel", "campaignId", "consentRecorded", "verificationStatus", "pipelineStage", "closedRevenue", "score", "priorityLabel", "scoreBreakdown", "notes", "createdAt", "updatedAt"]
+    },
+    "AdCreative": {
+      "title": "AdCreative",
+      "description": "Advertising creative package with copy, script, landing outline, policy review, and approval status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "format": { "type": "string", "enum": ["feed", "reels", "carrusel", "whatsapp"] },
+        "sectorName": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "primaryCopy": { "type": "string", "maxLength": 2000 },
+        "variantBCopy": { "type": "string", "maxLength": 2000 },
+        "videoScript": { "type": "string", "maxLength": 2500 },
+        "landingHeadline": { "type": "string", "maxLength": 200 },
+        "policyCheckStatus": { "type": "string", "enum": ["conforme", "observaciones"] },
+        "policyNotes": { "type": "string", "maxLength": 1000 },
+        "approvalStatus": { "type": "string", "enum": ["pendiente_revision", "aprobado", "rechazado"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "title", "format", "sectorName", "headline", "primaryCopy", "variantBCopy", "videoScript", "landingHeadline", "policyCheckStatus", "policyNotes", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Multichannel advertising campaign draft and real verified spend/performance ledger isolated per organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "channel": { "type": "string", "enum": ["meta_facebook", "meta_instagram", "meta_whatsapp", "formulario_web", "google_search", "google_display", "google_youtube", "google_pmax", "google_shopping", "tiktok_ads", "linkedin_ads", "email_marketing"] },
+        "metaAccountId": { "type": "string", "maxLength": 80 },
+        "creativeId": { "type": "string", "maxLength": 128 },
+        "dailyBudget": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "spendApproved": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["borrador", "pendiente_aprobacion", "lista_para_meta", "pausada"] },
+        "recordedSpend": { "type": "number" },
+        "recordedClicks": { "type": "integer" },
+        "recordedImpressions": { "type": "integer" },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "targetKeywords": { "type": "array" },
+        "negativeKeywords": { "type": "array" },
+        "pixelOrConversionId": { "type": "string", "maxLength": 80 },
+        "capiEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "name", "channel", "metaAccountId", "creativeId", "dailyBudget", "currency", "spendApproved", "status", "recordedSpend", "recordedClicks", "recordedImpressions", "createdAt", "updatedAt"]
+    },
+    "CaptureEntry": {
+      "title": "CaptureEntry",
+      "description": "Omnichannel inbound inquiry linked to a campaign, branch/owner, and private lead record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["whatsapp", "instagram", "facebook", "formulario", "manual"] },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactInfo": { "type": "string", "maxLength": 180 },
+        "messageSummary": { "type": "string", "maxLength": 1000 },
+        "assignedBranch": { "type": "string", "maxLength": 120 },
+        "linkedLeadId": { "type": "string", "maxLength": 128 },
+        "leadScore": { "type": "integer" },
+        "status": { "type": "string", "enum": ["nuevo", "en_atencion", "resuelto"] },
+        "utmSource": { "type": "string", "maxLength": 80 },
+        "utmMedium": { "type": "string", "maxLength": 80 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "utmContent": { "type": "string", "maxLength": 120 },
+        "fbclid": { "type": "string", "maxLength": 160 },
+        "gclid": { "type": "string", "maxLength": 160 },
+        "funnelId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "channel", "senderName", "contactInfo", "messageSummary", "assignedBranch", "linkedLeadId", "leadScore", "status", "createdAt", "updatedAt"]
+    },
+    "AutomationRule": {
+      "title": "AutomationRule",
+      "description": "Specialized AI agent governance rule with explicit approval requirements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentType": {
+          "type": "string",
+          "enum": [
+            "director_general", "investigacion", "competencia", "estrategia_comercial",
+            "google_ads", "meta_ads", "media_buyer", "segmentacion", "captacion",
+            "calificacion", "capacidad_economica", "ventas_conversion", "copywriter",
+            "diseno_creativo", "video_audiovisual", "landing_pages", "seo",
+            "datos_metricas", "atribucion", "automatizaciones", "crm_admin",
+            "remarketing", "cumplimiento_politicas", "creatividad", "rentabilidad"
+          ]
+        },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "triggerCondition": { "type": "string", "maxLength": 300 },
+        "requiresHumanApproval": { "type": "boolean" },
+        "involvesSpend": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "agentType", "title", "triggerCondition", "requiresHumanApproval", "involvesSpend", "enabled", "createdAt", "updatedAt"]
+    },
+    "ApprovalQueueItem": {
+      "title": "ApprovalQueueItem",
+      "description": "Proposed optimization or action generated by specialized agents awaiting human approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentType": {
+          "type": "string",
+          "enum": [
+            "director_general", "investigacion", "competencia", "estrategia_comercial",
+            "google_ads", "meta_ads", "media_buyer", "segmentacion", "captacion",
+            "calificacion", "capacidad_economica", "ventas_conversion", "copywriter",
+            "diseno_creativo", "video_audiovisual", "landing_pages", "seo",
+            "datos_metricas", "atribucion", "automatizaciones", "crm_admin",
+            "remarketing", "cumplimiento_politicas", "creatividad", "rentabilidad"
+          ]
+        },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "rationale": { "type": "string", "maxLength": 800 },
+        "requiresSpendPermission": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pendiente", "aprobada", "rechazada"] },
+        "decidedByEmail": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "agentType", "title", "rationale", "requiresSpendPermission", "status", "decidedByEmail", "createdAt", "updatedAt"]
+    },
+    "GovernanceSettings": {
+      "title": "GovernanceSettings",
+      "description": "Autonomy mode (Consultor, Supervisado, Autónomo Controlado), spend caps, and global emergency pause.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "autonomyMode": { "type": "string", "enum": ["consultor", "supervisado", "autonomo_controlado"] },
+        "globalEmergencyPause": { "type": "boolean" },
+        "dailySpendLimit": { "type": "number" },
+        "weeklySpendLimit": { "type": "number" },
+        "monthlySpendLimit": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "requireApprovalNewCampaigns": { "type": "boolean" },
+        "requireApprovalBudgetIncrease": { "type": "boolean" },
+        "requireApprovalCommercialTerms": { "type": "boolean" },
+        "requireApprovalQualificationRules": { "type": "boolean" },
+        "requireApprovalThirdPartyShare": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "updatedByUid", "updatedByEmail", "autonomyMode", "globalEmergencyPause",
+        "dailySpendLimit", "weeklySpendLimit", "monthlySpendLimit", "currency",
+        "requireApprovalNewCampaigns", "requireApprovalBudgetIncrease",
+        "requireApprovalCommercialTerms", "requireApprovalQualificationRules",
+        "requireApprovalThirdPartyShare", "createdAt", "updatedAt"
+      ]
+    },
+    "IntegrationConnection": {
+      "title": "IntegrationConnection",
+      "description": "External API / OAuth connection health, scopes, expiration, and sync log scoped to an organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceId": {
+          "type": "string",
+          "enum": [
+            "google_ads", "google_analytics_4", "google_tag_manager", "google_sheets",
+            "google_drive", "gmail", "google_calendar", "meta_marketing", "meta_capi",
+            "meta_pixel", "whatsapp_business", "tiktok_ads", "linkedin_ads",
+            "email_marketing", "payment_gateway", "cloud_storage", "data_verification"
+          ]
+        },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "accountLabel": { "type": "string", "maxLength": 140 },
+        "accountEmail": { "type": "string", "maxLength": 180 },
+        "status": { "type": "string", "enum": ["conectado", "pendiente_credenciales", "token_vencido", "error_auth", "desconectado"] },
+        "grantedScopes": { "type": "array" },
+        "dependentModules": { "type": "array" },
+        "lastSyncSummary": { "type": "string", "maxLength": 400 },
+        "lastError": { "type": "string", "maxLength": 400 },
+        "tokenExpiresAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "updatedByUid", "serviceId", "serviceName", "accountLabel",
+        "accountEmail", "status", "grantedScopes", "dependentModules",
+        "lastSyncSummary", "lastError", "tokenExpiresAt", "createdAt", "updatedAt"
+      ]
+    },
+    "OrgSubscription": {
+      "title": "OrgSubscription",
+      "description": "SaaS subscription tier, currency, and quota configuration per organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planTier": { "type": "string", "enum": ["emprendedor_inicial", "pyme_crecimiento", "empresa_escala", "agencia_multimarca"] },
+        "billingCurrency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "billingCycle": { "type": "string", "enum": ["mensual", "anual"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "updatedByUid", "planTier", "billingCurrency", "billingCycle", "createdAt", "updatedAt"]
+    },
+    "FranchiseDossier": {
+      "title": "FranchiseDossier",
+      "description": "Uploaded franchise dossier analyzed by AI to detect its underlying sector, investor capital range, potable lead filters, and tailored ad campaign.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "franchiseName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "sourceFileName": { "type": "string", "maxLength": 180 },
+        "detectedSectorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "detectedSectorName": { "type": "string", "maxLength": 120 },
+        "detectedSubSector": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "investmentMin": { "type": "string", "maxLength": 40 },
+        "investmentMax": { "type": "string", "maxLength": 40 },
+        "territoryScope": { "type": "string", "maxLength": 160 },
+        "valueProposition": { "type": "string", "maxLength": 1500 },
+        "idealInvestorProfile": { "type": "string", "maxLength": 1200 },
+        "disqualificationSignals": { "type": "array" },
+        "qualificationQuestions": { "type": "array" },
+        "campaignPackage": { "type": "object" },
+        "linkedCreativeId": { "type": "string", "maxLength": 128 },
+        "linkedCampaignId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "createdByUid", "franchiseName", "sourceFileName", "detectedSectorId", "detectedSectorName", "detectedSubSector", "currency", "investmentMin", "investmentMax", "territoryScope", "valueProposition", "idealInvestorProfile", "disqualificationSignals", "qualificationQuestions", "campaignPackage", "linkedCreativeId", "linkedCampaignId", "createdAt", "updatedAt"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Published product, service, business, franchise, or commercial opportunity with full investment, financing, and requirement breakdown.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "opportunityType": { "type": "string", "enum": ["producto", "servicio", "negocio", "franquicia", "proyecto", "inmueble", "otro"] },
+        "sectorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "subSector": { "type": "string", "maxLength": 120 },
+        "locationScope": { "type": "string", "maxLength": 160 },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "salePrice": { "type": "number" },
+        "initialInvestment": { "type": "number" },
+        "mandatoryMinimumCapital": { "type": "number" },
+        "maximumInvestment": { "type": "number" },
+        "additionalCosts": { "type": "string", "maxLength": 400 },
+        "setupCosts": { "type": "string", "maxLength": 400 },
+        "operatingExpensesEstimated": { "type": "string", "maxLength": 400 },
+        "financingAvailable": { "type": "boolean" },
+        "financingConditions": { "type": "string", "maxLength": 500 },
+        "mandatoryRequirements": { "type": "array" },
+        "negotiableRequirements": { "type": "array" },
+        "desirableRequirements": { "type": "array" },
+        "availabilityStatus": { "type": "string", "maxLength": 120 },
+        "commercialConditions": { "type": "string", "maxLength": 1000 },
+        "documentationSummary": { "type": "string", "maxLength": 1500 },
+        "mediaReferences": { "type": "array" },
+        "linkedDossierId": { "type": "string", "maxLength": 128 },
+        "customScoringWeights": { "type": "object" },
+        "sourceDocumentAnalysisId": { "type": "string", "maxLength": 128 },
+        "sourceProvenanceSummary": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["borrador", "activa", "pausada", "cerrada"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "title", "opportunityType", "sectorId", "subSector",
+        "locationScope", "currency", "salePrice", "initialInvestment", "mandatoryMinimumCapital",
+        "maximumInvestment", "additionalCosts", "setupCosts", "operatingExpensesEstimated",
+        "financingAvailable", "financingConditions", "mandatoryRequirements", "negotiableRequirements",
+        "desirableRequirements", "availabilityStatus", "commercialConditions", "documentationSummary",
+        "mediaReferences", "linkedDossierId", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "SmartForm": {
+      "title": "SmartForm",
+      "description": "Conditional qualification form with minimum investment visibility toggle and anti-spam validation rules.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "sectorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "showMinimumInvestment": { "type": "boolean" },
+        "minimumInvestmentDisplay": { "type": "string", "maxLength": 120 },
+        "introMessage": { "type": "string", "maxLength": 500 },
+        "questions": { "type": "array" },
+        "conditionalRules": { "type": "array" },
+        "requireEmailValidation": { "type": "boolean" },
+        "requirePhoneValidation": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "submissionsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "title", "linkedOpportunityId", "sectorId",
+        "showMinimumInvestment", "minimumInvestmentDisplay", "introMessage", "questions",
+        "conditionalRules", "requireEmailValidation", "requirePhoneValidation", "active",
+        "submissionsCount", "createdAt", "updatedAt"
+      ]
+    },
+    "LandingPage": {
+      "title": "LandingPage",
+      "description": "Conversion-focused landing page blueprint with A/B headline, embedded form, tracking IDs, and HTML preview.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "linkedFormId": { "type": "string", "maxLength": 128 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "subheadline": { "type": "string", "maxLength": 400 },
+        "heroCtaText": { "type": "string", "maxLength": 80 },
+        "valueBullets": { "type": "array" },
+        "requirementsSummary": { "type": "string", "maxLength": 500 },
+        "faqItems": { "type": "array" },
+        "variantBHeadline": { "type": "string", "maxLength": 200 },
+        "ga4MeasurementId": { "type": "string", "maxLength": 64 },
+        "metaPixelId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["borrador", "pendiente_aprobacion", "publicable", "pausada"] },
+        "htmlPreview": { "type": "string", "maxLength": 16000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "title", "linkedOpportunityId", "linkedFormId",
+        "headline", "subheadline", "heroCtaText", "valueBullets", "requirementsSummary",
+        "faqItems", "variantBHeadline", "ga4MeasurementId", "metaPixelId", "status",
+        "htmlPreview", "createdAt", "updatedAt"
+      ]
+    },
+    "ExperienceSession": {
+      "title": "ExperienceSession",
+      "description": "Progressive adaptive interview, 3-tier dynamic filters, inconsistency detector, operational memory, and pre-publish strategy simulator session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "experienceProfile": { "type": "string", "enum": ["emprendedor", "empresa", "agencia", "inversor"] },
+        "currentStep": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "goalInput": { "type": "string", "maxLength": 2000 },
+        "detectedType": { "type": "string", "enum": ["producto", "servicio", "negocio", "franquicia", "proyecto", "inmueble", "otro"] },
+        "detectedSectorId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "detectedSectorName": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "interviewQuestions": { "type": "array" },
+        "dynamicFilters": { "type": "array" },
+        "inconsistencies": { "type": "array" },
+        "memoryEntries": { "type": "array" },
+        "simulation": { "type": "object" },
+        "proactiveRecommendations": { "type": "array" },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "linkedFormId": { "type": "string", "maxLength": 128 },
+        "linkedCampaignId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["en_progreso", "simulado", "confirmado", "archivado"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "experienceProfile", "currentStep", "goalInput",
+        "detectedType", "detectedSectorId", "detectedSectorName", "currency",
+        "interviewQuestions", "dynamicFilters", "inconsistencies", "memoryEntries",
+        "proactiveRecommendations", "linkedOpportunityId", "linkedFormId", "linkedCampaignId",
+        "status", "createdAt", "updatedAt"
+      ]
+    },
+    "DirectorPlaybook": {
+      "title": "DirectorPlaybook",
+      "description": "AI Digital Advertising Director workspace covering pre-ad diagnostic, campaign format selection, technical configuration, competitor research, pre-publish QA audit, budget protection, tutor alerts, platform updates, and 6-stage campaign lifecycle tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "offeringSummary": { "type": "string", "maxLength": 2000 },
+        "targetLocation": { "type": "string", "maxLength": 180 },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "depthLevel": { "type": "string", "enum": ["sencilla", "detallada", "avanzada"] },
+        "diagnostic": { "type": "object" },
+        "campaignChoices": { "type": "array" },
+        "technicalConfig": { "type": "object" },
+        "destinationPlan": { "type": "object" },
+        "budgetProtection": { "type": "object" },
+        "competitorResearch": { "type": "object" },
+        "qaChecklist": { "type": "array" },
+        "qaCriticalAuthorizedOverride": { "type": "boolean" },
+        "qaOverrideReason": { "type": "string", "maxLength": 400 },
+        "tutorAlerts": { "type": "array" },
+        "platformUpdates": { "type": "array" },
+        "campaignStages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "title", "linkedOpportunityId", "offeringSummary",
+        "targetLocation", "currency", "depthLevel", "diagnostic", "campaignChoices",
+        "technicalConfig", "destinationPlan", "budgetProtection", "competitorResearch",
+        "qaChecklist", "qaCriticalAuthorizedOverride", "qaOverrideReason", "tutorAlerts",
+        "platformUpdates", "campaignStages", "createdAt", "updatedAt"
+      ]
+    },
+    "AbExperiment": {
+      "title": "AbExperiment",
+      "description": "Structured A/B advertising experiment evaluated by qualified buyers, PREMIUM leads, and closed sales rather than clicks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "channel": { "type": "string", "enum": ["meta_facebook", "meta_instagram", "meta_whatsapp", "formulario_web", "google_search", "google_display", "google_youtube", "google_pmax", "google_shopping", "tiktok_ads", "linkedin_ads", "email_marketing"] },
+        "hypothesis": { "type": "string", "maxLength": 600 },
+        "variableTested": { "type": "string", "enum": ["texto", "imagen", "video", "audiencia", "formulario", "oferta", "cta", "canal"] },
+        "primaryGoal": { "type": "string", "enum": ["leads_calificados", "leads_premium", "ventas_cerradas"] },
+        "minBudgetRequired": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "variantA": { "type": "object" },
+        "variantB": { "type": "object" },
+        "winningVariant": { "type": "string", "enum": ["A", "B", "empate", "insuficiente"] },
+        "learningSummary": { "type": "string", "maxLength": 1000 },
+        "recommendedAction": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["borrador", "en_curso", "muestra_insuficiente", "completado", "pausado"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "name", "linkedOpportunityId", "channel",
+        "hypothesis", "variableTested", "primaryGoal", "minBudgetRequired", "currency",
+        "variantA", "variantB", "winningVariant", "learningSummary", "recommendedAction",
+        "status", "createdAt", "updatedAt"
+      ]
+    },
+    "DocumentAnalysis": {
+      "title": "DocumentAnalysis",
+      "description": "Versioned multi-format document intelligence analysis with provenance, economic breakdowns, contradiction alerts, smart form blueprints, and adaptive scoring weights.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "versionNumber": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "parentAnalysisId": { "type": "string", "maxLength": 128 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "linkedFormId": { "type": "string", "maxLength": 128 },
+        "analyzedFiles": { "type": "array" },
+        "taxonomyClassification": { "type": "object" },
+        "economicExtraction": { "type": "object" },
+        "commercialCard": { "type": "object" },
+        "provenance": { "type": "array" },
+        "contradictionsAndErrors": { "type": "array" },
+        "smartFormBlueprint": { "type": "object" },
+        "adaptiveScoringBlueprint": { "type": "object" },
+        "versionDiff": { "type": ["object", "null"] },
+        "reviewStatus": { "type": "string", "enum": ["pendiente_revision", "aprobado", "aplicado"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "createdByUid", "title", "versionNumber", "parentAnalysisId",
+        "linkedOpportunityId", "linkedFormId", "analyzedFiles", "taxonomyClassification",
+        "economicExtraction", "commercialCard", "provenance", "contradictionsAndErrors",
+        "smartFormBlueprint", "adaptiveScoringBlueprint", "versionDiff", "reviewStatus",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "PublicFunnel": {
+      "title": "PublicFunnel",
+      "description": "Strictly non-PII public destination snapshot for published landings and smart qualification forms.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "funnelType": { "type": "string", "enum": ["landing", "form"] },
+        "orgDisplayName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "opportunityTitle": { "type": "string", "maxLength": 140 },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "minimumCapital": { "type": "number" },
+        "showMinimumInvestment": { "type": "boolean" },
+        "minimumInvestmentDisplay": { "type": "string", "maxLength": 120 },
+        "introMessage": { "type": "string", "maxLength": 500 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "variantBHeadline": { "type": "string", "maxLength": 200 },
+        "subheadline": { "type": "string", "maxLength": 400 },
+        "heroCtaText": { "type": "string", "maxLength": 80 },
+        "valueBullets": { "type": "array" },
+        "requirementsSummary": { "type": "string", "maxLength": 500 },
+        "faqItems": { "type": "array" },
+        "questions": { "type": "array" },
+        "conditionalRules": { "type": "array" },
+        "requireEmailValidation": { "type": "boolean" },
+        "requirePhoneValidation": { "type": "boolean" },
+        "ga4MeasurementId": { "type": "string", "maxLength": 64 },
+        "metaPixelId": { "type": "string", "maxLength": 64 },
+        "linkedOpportunityId": { "type": "string", "maxLength": 128 },
+        "linkedFormId": { "type": "string", "maxLength": 128 },
+        "sectorId": { "type": "string", "maxLength": 64 },
+        "financingAvailable": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "sourceId", "funnelType", "orgDisplayName", "title",
+        "opportunityTitle", "currency", "minimumCapital", "showMinimumInvestment",
+        "minimumInvestmentDisplay", "introMessage", "headline", "variantBHeadline",
+        "subheadline", "heroCtaText", "valueBullets", "requirementsSummary",
+        "faqItems", "questions", "conditionalRules", "requireEmailValidation",
+        "requirePhoneValidation", "ga4MeasurementId", "metaPixelId",
+        "linkedOpportunityId", "linkedFormId", "sectorId", "financingAvailable",
+        "active", "createdAt", "updatedAt"
+      ]
+    },
+    "PublicSubmission": {
+      "title": "PublicSubmission",
+      "description": "Write-only buyer inquiry drop-box submitted from public ad destination URLs with UTM and click attribution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "funnelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "funnelType": { "type": "string", "enum": ["landing", "form"] },
+        "abVariant": { "type": "string", "enum": ["A", "B"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "location": { "type": "string", "maxLength": 120 },
+        "declaredBudget": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "ARS", "EUR", "MXN", "BRL"] },
+        "capitalState": { "type": "string", "enum": ["liquido_disponible_hoy", "capital_conseguible_futuro", "comprometido_otro_proyecto", "sujeto_a_venta_pendiente", "financiacion_solicitada", "financiacion_aprobada", "sin_capital_suficiente", "no_informado"] },
+        "urgency": { "type": "string", "enum": ["inmediata", "30_dias", "90_dias", "explorando"] },
+        "answersSummary": { "type": "string", "maxLength": 1000 },
+        "consentRecorded": { "type": "boolean" },
+        "utmSource": { "type": "string", "maxLength": 80 },
+        "utmMedium": { "type": "string", "maxLength": 80 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "utmContent": { "type": "string", "maxLength": 120 },
+        "fbclid": { "type": "string", "maxLength": 160 },
+        "gclid": { "type": "string", "maxLength": 160 },
+        "originChannel": { "type": "string", "enum": ["whatsapp", "instagram", "facebook", "formulario", "manual"] },
+        "status": { "type": "string", "enum": ["pendiente_sync", "sincronizado", "descartado"] },
+        "linkedLeadId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orgId", "funnelId", "funnelType", "abVariant", "fullName", "email",
+        "phone", "location", "declaredBudget", "currency", "capitalState", "urgency",
+        "answersSummary", "consentRecorded", "utmSource", "utmMedium", "utmCampaign",
+        "utmContent", "fbclid", "gclid", "originChannel", "status", "linkedLeadId",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User workspace preferences and active organization pointer, strictly restricted to the owning user or super-admin."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivatePii" },
+      "description": "Isolated PII subcollection (email and verification status) strictly restricted to the owning user or super-admin."
+    },
+    "/userMemberships/{userId}/orgs/{orgId}": {
+      "schema": { "$ref": "#/entities/UserOrgMembership" },
+      "description": "User-scoped organization membership index enabling secure list queries without exposing other tenants."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Isolated GELOB tenant organization metadata."
+    },
+    "/organizations/{orgId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Organization RBAC member records."
+    },
+    "/organizations/{orgId}/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/OrganizationInvitation" },
+      "description": "Pending and processed organization team invitations."
+    },
+    "/organizations/{orgId}/briefDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/BriefDraft" },
+      "description": "Commercial goal drafts scoped strictly to an organization."
+    },
+    "/organizations/{orgId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only governance and security audit log for an organization."
+    },
+    "/organizations/{orgId}/assistantPlans/{planId}": {
+      "schema": { "$ref": "#/entities/AssistantPlan" },
+      "description": "HACÉLO POR MÍ commercial plans and explicit user approval state per organization."
+    },
+    "/organizations/{orgId}/marketReports/{reportId}": {
+      "schema": { "$ref": "#/entities/MarketReport" },
+      "description": "Market research reports grounded with verifiable sources per organization."
+    },
+    "/organizations/{orgId}/sectorConfigs/{sectorId}": {
+      "schema": { "$ref": "#/entities/SectorConfig" },
+      "description": "Dynamic custom sector schemas configured by the organization."
+    },
+    "/organizations/{orgId}/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/OrganizationLead" },
+      "description": "Isolated Layer B private lead database with 0-100 compatibility score."
+    },
+    "/organizations/{orgId}/adCreatives/{creativeId}": {
+      "schema": { "$ref": "#/entities/AdCreative" },
+      "description": "AI advertising creatives with policy checks and human approval."
+    },
+    "/organizations/{orgId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/AdCampaign" },
+      "description": "Meta Ads campaigns with spend approval gating and verified performance ledger."
+    },
+    "/organizations/{orgId}/captures/{captureId}": {
+      "schema": { "$ref": "#/entities/CaptureEntry" },
+      "description": "Multichannel inbound inquiry log linked to leads."
+    },
+    "/organizations/{orgId}/automationRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AutomationRule" },
+      "description": "Specialized 23-agent governance rules."
+    },
+    "/organizations/{orgId}/approvalQueue/{itemId}": {
+      "schema": { "$ref": "#/entities/ApprovalQueueItem" },
+      "description": "Agent-proposed optimizations requiring human confirmation."
+    },
+    "/organizations/{orgId}/governanceSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/GovernanceSettings" },
+      "description": "Organization autonomy mode, spend caps, and global emergency pause controls."
+    },
+    "/organizations/{orgId}/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/IntegrationConnection" },
+      "description": "External API & OAuth connection diagnostics, scopes, and sync status."
+    },
+    "/organizations/{orgId}/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/OrgSubscription" },
+      "description": "Organization SaaS tier and international billing currency settings."
+    },
+    "/organizations/{orgId}/franchiseDossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/FranchiseDossier" },
+      "description": "Uploaded franchise dossiers with detected sector, investment range, potable lead criteria, and campaign blueprint."
+    },
+    "/organizations/{orgId}/opportunities/{oppId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Multi-sector commercial opportunities, franchises, products, and services with mandatory minimum capital and structured requirements."
+    },
+    "/organizations/{orgId}/smartForms/{formId}": {
+      "schema": { "$ref": "#/entities/SmartForm" },
+      "description": "Intelligent qualification forms with conditional branching and anti-spam rules."
+    },
+    "/organizations/{orgId}/landingPages/{landingId}": {
+      "schema": { "$ref": "#/entities/LandingPage" },
+      "description": "Generated landing pages with A/B testing headlines, tracking IDs, and HTML export."
+    },
+    "/organizations/{orgId}/experienceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ExperienceSession" },
+      "description": "Interactive guided experience sessions with operational memory, dynamic filters, and pre-publish simulations."
+    },
+    "/organizations/{orgId}/directorPlaybooks/{playbookId}": {
+      "schema": { "$ref": "#/entities/DirectorPlaybook" },
+      "description": "AI Digital Advertising Director playbooks with diagnostics, technical blueprints, QA audits, competitor research, tutor alerts, and campaign stage tracking."
+    },
+    "/organizations/{orgId}/abExperiments/{experimentId}": {
+      "schema": { "$ref": "#/entities/AbExperiment" },
+      "description": "A/B advertising experiments evaluated by qualified buyer quality and closed sales."
+    },
+    "/organizations/{orgId}/documentAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/DocumentAnalysis" },
+      "description": "Versioned multi-format document analyses with provenance, economic breakdowns, contradiction alerts, and generated form/scoring blueprints."
+    },
+    "/organizations/{orgId}/publicSubmissions/{subId}": {
+      "schema": { "$ref": "#/entities/PublicSubmission" },
+      "description": "Write-only unauthenticated buyer inquiry drop-box linked to active public funnels."
+    },
+    "/publicFunnels/{funnelId}": {
+      "schema": { "$ref": "#/entities/PublicFunnel" },
+      "description": "Non-PII published snapshot of landings and smart forms accessible via public ad destination URLs."
+    }
+  }
+}
+
