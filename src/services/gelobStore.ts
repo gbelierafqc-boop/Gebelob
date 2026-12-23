@@ -683,7 +683,7 @@ export async function loadOrganizationBundle(
       query(
         collection(db, 'organizations', orgId, 'leads'),
         orderBy('createdAt', 'desc'),
-        limit(100),
+        limit(300),
       ),
     ),
     getDocs(
@@ -704,7 +704,7 @@ export async function loadOrganizationBundle(
       query(
         collection(db, 'organizations', orgId, 'captures'),
         orderBy('createdAt', 'desc'),
-        limit(60),
+        limit(150),
       ),
     ),
     getDocs(query(collection(db, 'organizations', orgId, 'automationRules'), limit(25))),

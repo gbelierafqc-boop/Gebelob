@@ -116,7 +116,7 @@ export const SmartDatabaseView: React.FC<SmartDatabaseViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Fase 5 · Base de Datos Inteligente"
+        modulePhaseLabel="Base de Datos Inteligente"
         moduleTitle="Base Inteligente"
         moduleDescription="Separá la inteligencia general de mercado (Capa A) de la base privada aislada de tu organización (Capa B) con deduplicación, consentimiento y exportación segura."
         onSignIn={onSignIn}
@@ -288,7 +288,7 @@ export const SmartDatabaseView: React.FC<SmartDatabaseViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Fase 5 · Arquitectura dual Capa A / Capa B
+            Arquitectura dual Capa A / Capa B
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor' ? 'Mis Contactos e Inteligencia' : 'Base de Datos Inteligente'}

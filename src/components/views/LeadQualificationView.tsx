@@ -148,7 +148,7 @@ export const LeadQualificationView: React.FC<LeadQualificationViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Etapa 3 · Motor de Calificación de Leads"
+        modulePhaseLabel="Motor de Calificación de Leads"
         moduleTitle="Calificación de Leads"
         moduleDescription="Clasificá compradores de 0 a 100 según capacidad económica real, liquidez, cumplimiento obligatorio e interés genuino."
         onSignIn={onSignIn}
@@ -276,7 +276,7 @@ export const LeadQualificationView: React.FC<LeadQualificationViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Etapa 3 · Calificación económica real de 0 a 100 (§5–§8)
+            Calificación económica real de 0 a 100
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'

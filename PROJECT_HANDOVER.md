@@ -1,5 +1,7 @@
 # GELOB — Handover Técnico para Continuar el Desarrollo
 
+> Última revisión: ver `CAMBIOS.md`.
+
 ## Resumen del proyecto
 **GELOB** es una plataforma SaaS full-stack de marketing digital, inteligencia comercial, generación/calificación de leads y producción creativa asistida por IA.
 
@@ -14,7 +16,7 @@ npm run dev      # Inicia server.ts (Express + Vite middleware en puerto 3000)
 npm run lint     # Verificación de tipos TypeScript (tsc --noEmit)
 npm test         # Pruebas unitarias (Vitest)
 npm run build    # Compila frontend en dist/
-npm start        # Inicia servidor en producción (node server.ts)
+npm start        # Inicia servidor en producción (tsx server.ts --production)
 ```
 
 ## Variables de entorno (sin secretos incluidos)
@@ -77,7 +79,7 @@ Ver `.env.example`. Configurar las claves en `.env` local (nunca subir `.env` a 
 - Creative Studio: `POST /api/creative-studio/director`, `POST /api/creative-studio/copy-and-qa`, `POST /api/creative-studio/free-svg-art`, `POST /api/creative-studio/free-video-storyboard`, `POST /api/creative-studio/free-media-search`, `GET /api/creative-studio/proxy-media` (allowlist CORS, bloquea SVG, `X-Content-Type-Options: nosniff`, máx. 15 MB)
 
 ## Estado verificado al momento del traspaso
-- **Pruebas:** 19/19 pasando (`npm test`).
+- **Pruebas:** 46/46 pasando (`npm test`).
 - **Tipos:** `npm run lint` (`tsc --noEmit`) limpio, 0 errores.
 - **Build:** `npm run build` exitoso.
 - **Seguridad básica:** Sin `dangerouslySetInnerHTML`, sin `window.open`/`window.alert`, reporte HTML imprimible escapado con `escapeHtml`, `.gitignore` excluye `.env*` (conserva `.env.example`).

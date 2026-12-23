@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import React, { useEffect, useMemo, useState } from 'react';
 import { getPublicFunnelById, submitPublicFunnelInquiry } from '../../services/gelobStore';
 import {
@@ -78,7 +79,7 @@ export function PublicFunnelView({ funnelId, onExitToApp }: PublicFunnelViewProp
     };
   }, [funnelId]);
 
-  const numericBudget = Number(declaredBudget.replace(/[^\d.]/g, '')) || 0;
+  const numericBudget = parseMoneyInput(declaredBudget);
 
   const activeHeadline = useMemo(() => {
     if (!funnel) return '';
@@ -466,18 +467,23 @@ export function PublicFunnelView({ funnelId, onExitToApp }: PublicFunnelViewProp
                         Capital disponible ({funnel.currency}) *
                       </label>
                       <input
-                        type="number"
-                        min={0}
+                        type="text"
+                    inputMode="decimal"
                         required
                         value={declaredBudget}
                         onChange={(e) => setDeclaredBudget(e.target.value)}
                         placeholder={
                           funnel.minimumCapital > 0
-                            ? `Mínimo sugerido ${funnel.minimumCapital}`
+                            ? `Mínimo sugerido ${funnel.minimumCapital.toLocaleString('es-AR')}`
                             : 'Monto aproximado'
                         }
                         className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
+                      {numericBudget > 0 && (
+                        <p className="mt-1 text-xs text-slate-600">
+                          Vas a informar {funnel.currency} {numericBudget.toLocaleString('es-AR')}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">

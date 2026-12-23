@@ -84,6 +84,7 @@ import {
   loadBlueprintsFromStorage,
   saveBlueprintsToStorage,
 } from './utils/campaignBlueprint';
+import { LeadWriteData, mergeIncomingLead } from './utils/leadMerge';
 import { findDuplicateLead, scoreLeadCompatibility } from './utils/leadScoring';
 import {
   detectLostSalesAndOpportunities,
@@ -274,6 +275,9 @@ export default function App() {
     }
   });
   const [goalDraft, setGoalDraft] = useState<CommercialGoalDraft>(readInitialDraft);
+  // Ref para no recargar la organización (y revertir el modo) cada vez que cambia el perfil.
+  const profileModeRef = useRef(profileMode);
+  profileModeRef.current = profileMode;
   const syncedSubmissionsRef = useRef<Set<string>>(new Set());
 
   // Authenticated User & Full Active Org Bundle (Phases 2–10 + Franchises)
@@ -342,7 +346,7 @@ export default function App() {
 
   const refreshSignedInState = useCallback(
     async (signedInUser: User, preferredOrgId?: string) => {
-      const userProfile = await syncSignedInUserProfile(signedInUser, profileMode);
+      const userProfile = await syncSignedInUserProfile(signedInUser, profileModeRef.current);
       const userOrgs = await listUserOrganizations(signedInUser.uid);
       setMemberships(userOrgs);
 
@@ -360,7 +364,7 @@ export default function App() {
         setProfileMode(userProfile.defaultProfileMode);
       }
     },
-    [loadOrgAndBundle, profileMode],
+    [loadOrgAndBundle],
   );
 
   useEffect(() => {
@@ -1028,10 +1032,14 @@ export default function App() {
     existingLeadId?: string;
   }) => {
     if (!user || !activeOrg) return null;
+    const existing = params.existingLeadId
+      ? leads.find((l) => l.id === params.existingLeadId)
+      : undefined;
     const res = await createCaptureWithLead({
       orgId: activeOrg.id,
       actor: user,
       ...params,
+      leadData: existing ? mergeIncomingLead(existing, params.leadData) : params.leadData,
     });
     await loadOrgAndBundle(activeOrg.id, user.uid);
     return res;
@@ -1495,7 +1503,10 @@ export default function App() {
     if (pending.length === 0) return 0;
 
     let imported = 0;
+    const failed: string[] = [];
+    const knownLeads = [...leads];
     for (const sub of pending) {
+      try {
       syncedSubmissionsRef.current.add(sub.id);
       const linkedForm = smartForms.find((f) => f.id === sub.funnelId.replace(/^pub_/, ''));
       const linkedLanding = landingPages.find((l) => l.id === sub.funnelId.replace(/^pub_/, ''));
@@ -1529,24 +1540,8 @@ export default function App() {
         opportunity: opp,
       });
 
-      const dup = findDuplicateLead(leads, sub.email, sub.phone);
-      const { leadId } = await createCaptureWithLead({
-        orgId: activeOrg.id,
-        actor: user,
-        existingLeadId: dup?.id,
-        capture: {
-          channel: sub.originChannel,
-          senderName: sub.fullName,
-          contactInfo: [sub.email, sub.phone].filter(Boolean).join(' · '),
-          messageSummary: [
-            sub.answersSummary || `Consulta desde ${sub.funnelType === 'landing' ? 'Landing' : 'Formulario'} (${sub.abVariant})`,
-            sub.utmCampaign ? `Campaña: ${sub.utmCampaign}` : '',
-          ]
-            .filter(Boolean)
-            .join(' · '),
-          assignedBranch: 'Matriz',
-        },
-        leadData: {
+      const dup = findDuplicateLead(knownLeads, sub.email, sub.phone);
+      const leadData: LeadWriteData = {
           fullName: sub.fullName,
           email: sub.email,
           phone: sub.phone,
@@ -1586,7 +1581,25 @@ export default function App() {
           gclid: sub.gclid,
           funnelId: sub.funnelId,
           conversionSyncStatus: sub.fbclid || sub.gclid ? 'lista_para_envio' : 'no_enviada',
+        };
+      const mergedLead = dup ? mergeIncomingLead(dup, leadData) : leadData;
+      const { leadId } = await createCaptureWithLead({
+        orgId: activeOrg.id,
+        actor: user,
+        existingLeadId: dup?.id,
+        capture: {
+          channel: sub.originChannel,
+          senderName: sub.fullName,
+          contactInfo: [sub.email, sub.phone].filter(Boolean).join(' · '),
+          messageSummary: [
+            sub.answersSummary || `Consulta desde ${sub.funnelType === 'landing' ? 'Landing' : 'Formulario'} (${sub.abVariant})`,
+            sub.utmCampaign ? `Campaña: ${sub.utmCampaign}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          assignedBranch: 'Matriz',
         },
+        leadData: mergedLead,
       });
       await markPublicSubmissionSynced({
         orgId: activeOrg.id,
@@ -1594,6 +1607,19 @@ export default function App() {
         linkedLeadId: leadId,
       });
       imported += 1;
+      const known = { ...mergedLead, id: leadId, orgId: activeOrg.id, createdByUid: user.uid };
+      const knownIndex = knownLeads.findIndex((l) => l.id === leadId);
+      if (knownIndex >= 0) knownLeads[knownIndex] = known;
+      else knownLeads.push(known);
+      } catch {
+        // Se libera para reintentar en la próxima sincronización.
+        failed.push(sub.id);
+      }
+    }
+    if (failed.length > 0) {
+      setErrorMessage(
+        `${failed.length} consulta(s) del formulario público no se pudieron importar. Siguen pendientes: probá sincronizar de nuevo en Captación.`,
+      );
     }
 
     if (imported > 0) {

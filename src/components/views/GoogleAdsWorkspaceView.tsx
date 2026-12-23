@@ -1,3 +1,4 @@
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import React, { useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
@@ -204,7 +205,7 @@ export const GoogleAdsWorkspaceView: React.FC<GoogleAdsWorkspaceViewProps> = ({
           sectorName: activeBlueprint?.product.sectorId || 'Comercial',
           locationScope: config.locations || activeBlueprint?.product.locationScope || 'Regional',
           currency: activeBlueprint?.product.currency || 'USD',
-          mandatoryMinimumCapital: Number(activeBlueprint?.product.minimumCapital || 0),
+          mandatoryMinimumCapital: parseMoneyInput(activeBlueprint?.product.minimumCapital ?? ''),
           commercialObjective: activeBlueprint?.product.description || 'Captar compradores calificados',
         }),
       });
@@ -266,7 +267,7 @@ export const GoogleAdsWorkspaceView: React.FC<GoogleAdsWorkspaceViewProps> = ({
   const checklist = [
     { label: 'Nombre de campaña definido', ok: config.campaignName.trim().length >= 3 },
     { label: 'Ubicación geográfica definida', ok: config.locations.trim().length >= 2 },
-    { label: 'Presupuesto diario mayor a 0', ok: Number(config.dailyBudget) > 0 },
+    { label: 'Presupuesto diario mayor a 0', ok: parseMoneyInput(config.dailyBudget) > 0 },
     {
       label: 'Palabras clave listas (requerido en Búsqueda/Shopping)',
       ok:
@@ -305,7 +306,7 @@ export const GoogleAdsWorkspaceView: React.FC<GoogleAdsWorkspaceViewProps> = ({
         channel: channelMap[config.campaignType],
         metaAccountId: config.googleAdsCustomerId || 'pendiente_conexion',
         creativeId: '',
-        dailyBudget: Number(config.dailyBudget) || 0,
+        dailyBudget: parseMoneyInput(config.dailyBudget),
         currency: activeBlueprint?.product.currency ?? 'USD',
         linkedOpportunityId: activeBlueprint?.product.linkedOpportunityId || undefined,
         targetKeywords: config.highIntentKeywords,
@@ -616,8 +617,8 @@ export const GoogleAdsWorkspaceView: React.FC<GoogleAdsWorkspaceViewProps> = ({
                   Presupuesto diario ({activeBlueprint?.product.currency ?? 'USD'})
                 </span>
                 <input
-                  type="number"
-                  min={0}
+                  type="text"
+                    inputMode="decimal"
                   value={config.dailyBudget}
                   onChange={(e) => updateGoogle({ dailyBudget: e.target.value })}
                   placeholder="Ej: 20"

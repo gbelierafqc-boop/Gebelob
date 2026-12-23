@@ -64,7 +64,7 @@ export const SectorEngineView: React.FC<SectorEngineViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Fase 4 · Motor Universal de Rubros"
+        modulePhaseLabel="Motor Universal de Rubros"
         moduleTitle="Motor de Rubros"
         moduleDescription="Adaptá campos, preguntas progresivas de captación y reglas económicas mínimas/máximas a cualquier actividad comercial."
         onSignIn={onSignIn}
@@ -198,7 +198,7 @@ export const SectorEngineView: React.FC<SectorEngineViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Fase 4 · Motor Universal de Rubros
+            Motor Universal de Rubros
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor' ? 'Configuración de Mi Rubro' : 'Motor Universal de Rubros'}

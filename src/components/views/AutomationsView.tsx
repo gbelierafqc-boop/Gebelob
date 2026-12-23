@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import { User } from 'firebase/auth';
 import {
   Check,
@@ -175,7 +176,7 @@ export const AutomationsView: React.FC<AutomationsViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Etapa 1 · Equipo de 23 Agentes y Modos de Autonomía"
+        modulePhaseLabel="Equipo de 23 Agentes y Modos de Autonomía"
         moduleTitle="Agentes y Automatización"
         moduleDescription="Coordiná el equipo completo de 23 agentes bajo el Director General de Marketing, definí el modo de autonomía y configurá límites estrictos de inversión."
         onSignIn={onSignIn}
@@ -200,9 +201,9 @@ export const AutomationsView: React.FC<AutomationsViewProps> = ({
       await onSaveGovernanceSettings({
         autonomyMode,
         globalEmergencyPause: nextPause,
-        dailySpendLimit: Math.max(0, Number(dailyLimit || 0)),
-        weeklySpendLimit: Math.max(0, Number(weeklyLimit || 0)),
-        monthlySpendLimit: Math.max(0, Number(monthlyLimit || 0)),
+        dailySpendLimit: parseMoneyInput(dailyLimit),
+        weeklySpendLimit: parseMoneyInput(weeklyLimit),
+        monthlySpendLimit: parseMoneyInput(monthlyLimit),
         currency: activeOrg.defaultCurrency,
       });
       setEmergencyPause(nextPause);
@@ -338,7 +339,7 @@ export const AutomationsView: React.FC<AutomationsViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Etapa 1 · Puntos 3 y 24 · 23 Agentes Especializados y Gobernanza
+            23 Agentes Especializados y Gobernanza
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'
@@ -469,8 +470,8 @@ export const AutomationsView: React.FC<AutomationsViewProps> = ({
               Tope diario ({activeOrg.defaultCurrency})
             </label>
             <input
-              type="number"
-              min="0"
+              type="text"
+                    inputMode="decimal"
               disabled={!isOrgAdmin}
               value={dailyLimit}
               onChange={(e) => setDailyLimit(e.target.value)}
@@ -482,8 +483,8 @@ export const AutomationsView: React.FC<AutomationsViewProps> = ({
               Tope semanal ({activeOrg.defaultCurrency})
             </label>
             <input
-              type="number"
-              min="0"
+              type="text"
+                    inputMode="decimal"
               disabled={!isOrgAdmin}
               value={weeklyLimit}
               onChange={(e) => setWeeklyLimit(e.target.value)}
@@ -495,8 +496,8 @@ export const AutomationsView: React.FC<AutomationsViewProps> = ({
               Tope mensual ({activeOrg.defaultCurrency})
             </label>
             <input
-              type="number"
-              min="0"
+              type="text"
+                    inputMode="decimal"
               disabled={!isOrgAdmin}
               value={monthlyLimit}
               onChange={(e) => setMonthlyLimit(e.target.value)}

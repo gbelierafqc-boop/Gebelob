@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { inferCapitalState, LeadWriteData, mergeIncomingLead } from '../../utils/leadMerge';
 import { User } from 'firebase/auth';
 import {
   AlertTriangle,
@@ -142,6 +143,7 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
   const [webhookConfigStatus, setWebhookConfigStatus] = useState<{
     metaWebhookTokenConfigured: boolean;
     metaAppSecretConfigured: boolean;
+    metaPageTokenConfigured: boolean;
     gelobWebhookTokenConfigured: boolean;
     metaCapiConfigured: boolean;
     ga4MpConfigured: boolean;
@@ -179,12 +181,16 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
+  // Descarta respuestas viejas: una consulta iniciada antes de importar no debe reponer la cola.
+  const pendingRequestRef = useRef(0);
+  const activeOrgId = activeOrg?.id;
   const fetchPendingWebhooks = useCallback(async () => {
-    if (!user || !activeOrg) return;
+    if (!user || !activeOrgId) return;
+    const requestId = ++pendingRequestRef.current;
     setLoadingWebhooks(true);
     try {
       const token = await user.getIdToken();
-      const resp = await fetch(`/api/webhooks/leads/${encodeURIComponent(activeOrg.id)}/pending`, {
+      const resp = await fetch(`/api/webhooks/leads/${encodeURIComponent(activeOrgId)}/pending`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!resp.ok) return;
@@ -192,6 +198,7 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
         pendingLeads?: WebhookQueuedLead[];
         configStatus?: typeof webhookConfigStatus;
       };
+      if (requestId !== pendingRequestRef.current) return;
       if (Array.isArray(data.pendingLeads)) {
         setPendingWebhookLeads(data.pendingLeads);
       }
@@ -203,13 +210,13 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
     } finally {
       setLoadingWebhooks(false);
     }
-  }, [user, activeOrg]);
+  }, [user, activeOrgId]);
 
   useEffect(() => {
-    if (user && activeOrg) {
+    if (user && activeOrgId) {
       void fetchPendingWebhooks();
     }
-  }, [user, activeOrg, fetchPendingWebhooks]);
+  }, [user, activeOrgId, fetchPendingWebhooks]);
 
   const activeOpportunity = useMemo(
     () => opportunities.find((o) => o.id === selectedOpportunityId) ?? null,
@@ -316,7 +323,7 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Fase 7 · Centro de Captación Multicanal"
+        modulePhaseLabel="Centro de Captación Multicanal"
         moduleTitle="Centro de Captación"
         moduleDescription="Unificá consultas desde WhatsApp, Instagram, Facebook y formularios progresivos con deduplicación, calificación automática y asignación por sucursal."
         onSignIn={onSignIn}
@@ -643,7 +650,7 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Fase 7 · Bandeja unificada multicanal con asistencia IA
+            Bandeja unificada multicanal con asistencia IA
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'
@@ -859,6 +866,12 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
                 </strong>
               </span>
               <span>
+                Token de página Meta:{' '}
+                <strong className={webhookConfigStatus.metaPageTokenConfigured ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
+                  {webhookConfigStatus.metaPageTokenConfigured ? 'Configurado' : 'Pendiente (META_PAGE_ACCESS_TOKEN)'}
+                </strong>
+              </span>
+              <span>
                 Token Zapier/Make:{' '}
                 <strong className={webhookConfigStatus.gelobWebhookTokenConfigured ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
                   {webhookConfigStatus.gelobWebhookTokenConfigured ? 'Configurado' : 'Pendiente (GELOB_WEBHOOK_TOKEN)'}
@@ -870,6 +883,11 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-[#1e2d4a] text-xs">
             <div className="text-slate-600 dark:text-slate-300">
               Cola entrante en servidor: <span className="font-mono-tabular font-semibold">{pendingWebhookLeads.length}</span> prospecto(s) pendiente(s) de importar.
+              {pendingWebhookLeads.some((l) => l.pendingMetaLeadId) && (
+                <span className="block text-amber-700 dark:text-amber-400">
+                  {pendingWebhookLeads.filter((l) => l.pendingMetaLeadId).length} esperan que Meta entregue sus datos. Revisá META_PAGE_ACCESS_TOKEN.
+                </span>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {canEdit && (
@@ -940,16 +958,20 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
                     onClick={async () => {
                       setImportingWebhooks(true);
                       setErrorMsg(null);
+                      const importedIds: string[] = [];
+                      const knownLeads = [...leads];
                       try {
-                        const importedIds: string[] = [];
                         for (const item of pendingWebhookLeads) {
-                          const duplicate = findDuplicateLead(leads, item.email, item.phone);
+                          // Meta todavía no entregó los datos: queda en cola.
+                          if (item.pendingMetaLeadId) continue;
+                          const capitalState = inferCapitalState(item.declaredBudget);
+                          const duplicate = findDuplicateLead(knownLeads, item.email, item.phone);
                           const scoring = scoreLeadCompatibility({
                             fullName: item.fullName,
                             email: item.email,
                             phone: item.phone,
                             declaredBudget: item.declaredBudget,
-                            capitalState: 'liquido_disponible_hoy',
+                            capitalState,
                             urgency: '30_dias',
                             location: item.location,
                             originChannel: item.channel,
@@ -960,17 +982,7 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
                             sectorConfigs,
                             opportunity: opportunities[0] || null,
                           });
-                          await onCreateCaptureWithLead({
-                            existingLeadId: duplicate?.id,
-                            capture: {
-                              channel: item.channel,
-                              senderName: item.fullName,
-                              contactInfo:
-                                [item.email, item.phone].filter(Boolean).join(' · ') || 'Webhook',
-                              messageSummary: item.messageSummary,
-                              assignedBranch: 'Webhook Automático',
-                            },
-                            leadData: {
+                          const incoming: LeadWriteData = {
                               fullName: item.fullName,
                               email: item.email,
                               phone: item.phone,
@@ -995,7 +1007,7 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
                               scoreBreakdown: scoring.scoreBreakdown,
                               notes: item.messageSummary,
                               linkedOpportunityId: opportunities[0]?.id || '',
-                              capitalState: 'liquido_disponible_hoy',
+                              capitalState,
                               leadCategory: scoring.leadCategory,
                               meetsMandatoryRequirements: scoring.meetsMandatoryRequirements,
                               disqualificationReason: scoring.disqualificationReason,
@@ -1008,33 +1020,67 @@ export const CaptureCenterView: React.FC<CaptureCenterViewProps> = ({
                               utmContent: item.utmContent,
                               fbclid: item.fbclid,
                               gclid: item.gclid,
+                            };
+                          const leadData = duplicate ? mergeIncomingLead(duplicate, incoming) : incoming;
+                          const saved = await onCreateCaptureWithLead({
+                            existingLeadId: duplicate?.id,
+                            capture: {
+                              channel: item.channel,
+                              senderName: item.fullName,
+                              contactInfo:
+                                [item.email, item.phone].filter(Boolean).join(' · ') || 'Webhook',
+                              messageSummary: item.messageSummary,
+                              assignedBranch: 'Webhook Automático',
                             },
+                            leadData,
                           });
                           importedIds.push(item.id);
-                        }
-                        if (importedIds.length > 0) {
-                          const token = await user.getIdToken();
-                          await fetch(
-                            `/api/webhooks/leads/${encodeURIComponent(activeOrg.id)}/ack`,
-                            {
-                              method: 'POST',
-                              headers: {
-                                'Content-Type': 'application/json',
-                                Authorization: `Bearer ${token}`,
-                              },
-                              body: JSON.stringify({ ids: importedIds }),
-                            },
-                          );
-                          setPendingWebhookLeads([]);
-                          setStatusMsg(
-                            `Se importaron ${importedIds.length} prospecto(s) desde Webhooks al Centro de Captación y CRM.`,
-                          );
+                          if (saved) {
+                            const known = {
+                              ...leadData,
+                              id: saved.leadId,
+                              orgId: activeOrg.id,
+                              createdByUid: user.uid,
+                            };
+                            const index = knownLeads.findIndex((l) => l.id === saved.leadId);
+                            if (index >= 0) knownLeads[index] = known;
+                            else knownLeads.push(known);
+                          }
                         }
                       } catch (err) {
                         setErrorMsg(
                           err instanceof Error ? err.message : 'Error al importar la cola de webhooks.',
                         );
                       } finally {
+                        // Confirma siempre lo ya importado, aunque un lead posterior haya fallado.
+                        if (importedIds.length > 0) {
+                          try {
+                            const token = await user.getIdToken();
+                            const ack = await fetch(
+                              `/api/webhooks/leads/${encodeURIComponent(activeOrg.id)}/ack`,
+                              {
+                                method: 'POST',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                  Authorization: `Bearer ${token}`,
+                                },
+                                body: JSON.stringify({ ids: importedIds }),
+                              },
+                            );
+                            if (!ack.ok) throw new Error('ack');
+                            pendingRequestRef.current += 1;
+                            setPendingWebhookLeads((prev) =>
+                              prev.filter((l) => !importedIds.includes(l.id)),
+                            );
+                            setStatusMsg(
+                              `Se importaron ${importedIds.length} prospecto(s) desde Webhooks al Centro de Captación y CRM.`,
+                            );
+                          } catch {
+                            setErrorMsg(
+                              'Los leads se importaron, pero no se pudo vaciar la cola. Recargá antes de importar otra vez.',
+                            );
+                          }
+                        }
                         setImportingWebhooks(false);
                       }
                     }}

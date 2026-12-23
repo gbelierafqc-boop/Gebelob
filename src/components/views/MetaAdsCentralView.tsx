@@ -213,7 +213,7 @@ export const MetaAdsCentralView: React.FC<MetaAdsCentralViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Fase 7 · Central Publicitaria Multicanal"
+        modulePhaseLabel="Central Publicitaria Multicanal"
         moduleTitle="Central Publicitaria Multicanal"
         moduleDescription="Administrá campañas en Meta Ads, Google Ads, TikTok y LinkedIn con aprobación explícita de gasto, palabras clave negativas y métricas reales."
         onSignIn={onSignIn}
@@ -445,7 +445,7 @@ export const MetaAdsCentralView: React.FC<MetaAdsCentralViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Fase 7 · Central Publicitaria Multicanal (Meta, Google Ads, TikTok, LinkedIn)
+            Central Publicitaria Multicanal (Meta, Google Ads, TikTok, LinkedIn)
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor' ? 'Mis Campañas Publicitarias' : 'Central Publicitaria Multicanal'}

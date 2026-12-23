@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import { User } from 'firebase/auth';
 import {
   AlertTriangle,
@@ -1225,11 +1226,11 @@ export const CampaignHubView: React.FC<CampaignHubViewProps> = ({
                 Presupuesto mensual total estimado ({activeBlueprint.product.currency})
               </span>
               <input
-                type="number"
-                min={0}
+                type="text"
+                    inputMode="decimal"
                 value={activeBlueprint.strategy.totalMonthlyBudget}
                 onChange={(e) => {
-                  const total = Number(e.target.value || 0);
+                  const total = parseMoneyInput(e.target.value);
                   const metaDaily = total > 0 ? Math.round((total * (activeBlueprint.strategy.metaSharePct / 100)) / 30) : '';
                   const googleDaily = total > 0 ? Math.round((total * (activeBlueprint.strategy.googleSharePct / 100)) / 30) : '';
                   onUpsertBlueprint({

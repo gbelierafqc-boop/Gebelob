@@ -194,7 +194,7 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Etapa 1 · Panel Central de Integraciones y APIs"
+        modulePhaseLabel="Panel Central de Integraciones y APIs"
         moduleTitle="Integraciones y APIs"
         moduleDescription="Visualizá servicios activos, permisos concedidos, expiración de autorizaciones, historial de sincronización y diagnóstico de conexiones sin exponer secretos."
         onSignIn={onSignIn}
@@ -444,7 +444,7 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <section className="space-y-2 max-w-3xl">
         <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-          Etapa 1 · Punto 20 · Gestión segura de APIs, OAuth y dependencias
+          Gestión segura de APIs, OAuth y dependencias
         </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
           {profileMode === 'emprendedor' ? 'Conexiones y Servicios' : 'Panel Central de Integraciones y APIs'}

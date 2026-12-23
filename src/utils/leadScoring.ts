@@ -12,6 +12,7 @@ import {
   OrganizationLeadRecord,
   SectorConfigRecord,
 } from '../types/gelob';
+import { parseMoneyInput } from './moneyParsing';
 
 export const DEFAULT_LEAD_SCORING_WEIGHTS: LeadScoringWeights = {
   economicCapacity: 35,
@@ -43,11 +44,7 @@ export const LEAD_CATEGORY_LABELS: Record<LeadCategory, string> = {
 };
 
 export function parseNumericValue(raw: string | number): number {
-  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
-  const digits = raw.replace(/[^\d]/g, '');
-  if (!digits) return 0;
-  const num = Number(digits);
-  return Number.isFinite(num) ? num : 0;
+  return parseMoneyInput(raw);
 }
 
 export function validateContactData(params: {
@@ -292,8 +289,12 @@ export function scoreLeadCompatibility(params: {
     (capitalState === 'financiacion_aprobada' ||
       (capitalState === 'financiacion_solicitada' && params.declaredBudget >= targetMin * 0.5));
 
+  // No informar presupuesto no es lo mismo que no tenerlo: se valida, no se descarta.
+  const budgetUnknown = params.declaredBudget <= 0 && capitalState === 'no_informado';
+
   const meetsMinimumCapital =
     targetMin <= 0 ||
+    budgetUnknown ||
     params.declaredBudget >= targetMin ||
     financingCovers;
 
@@ -389,7 +390,7 @@ export function scoreLeadCompatibility(params: {
     leadCategory = 'invalido';
   } else if (!meetsMandatoryRequirements) {
     leadCategory = 'no_calificado';
-  } else if (contactCheck.isIncomplete || missingData.length >= 3) {
+  } else if (budgetUnknown || contactCheck.isIncomplete || missingData.length >= 3) {
     leadCategory = 'pendiente_validacion';
   } else if (
     finalScore >= 82 &&
@@ -436,17 +437,22 @@ export function scoreLeadCompatibility(params: {
   };
 }
 
+/** Últimos 10 dígitos: iguala "+54 9 11 5555-0199", "011 5555-0199" y "1155550199". */
+function comparablePhone(phone: string): string {
+  return phone.replace(/[^\d]/g, '').slice(-10);
+}
+
 export function findDuplicateLead(
   leads: OrganizationLeadRecord[],
   email: string,
   phone: string,
 ): OrganizationLeadRecord | null {
   const normEmail = email.trim().toLowerCase();
-  const normPhone = phone.replace(/[^\d]/g, '');
+  const normPhone = comparablePhone(phone);
   return (
     leads.find((lead) => {
       if (normEmail && lead.email.trim().toLowerCase() === normEmail) return true;
-      if (normPhone.length >= 7 && lead.phone.replace(/[^\d]/g, '') === normPhone) return true;
+      if (normPhone.length >= 7 && comparablePhone(lead.phone) === normPhone) return true;
       return false;
     }) ?? null
   );

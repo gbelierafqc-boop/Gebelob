@@ -5,8 +5,15 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
+import { createRateLimiter, getActiveOrgRole, OrgRole } from './server/access';
 import { parseUploadedDocument, UploadedDocumentInput } from './server/documentParser';
+import {
+  createLeadQueue,
+  enrichMetaLead,
+  LeadQueue,
+  normalizeWebhookPayload,
+  timingSafeEqualStr,
+} from './server/webhookLeads';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,9 +22,16 @@ const firebaseConfigPath = path.resolve(__dirname, 'firebase-applet-config.json'
 const firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, 'utf-8')) as {
   apiKey: string;
   projectId: string;
+  firestoreDatabaseId?: string;
 };
+// Mismo valor que usa el navegador en src/lib/firebase.ts.
+const FIRESTORE_DATABASE_ID =
+  firebaseConfig.firestoreDatabaseId || 'ai-studio-gelob-735cd812-363e-4832-8c7f-5405afb88d78';
 
-const GEMINI_MODEL = 'gemini-4-hydrogen';
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || '').trim() || 'gemini-4-hydrogen';
+const META_GRAPH_VERSION = /^v\d+\.\d+$/.test(process.env.META_GRAPH_VERSION || '')
+  ? (process.env.META_GRAPH_VERSION as string)
+  : 'v27.0';
 
 function createGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -375,6 +389,15 @@ const PLAN_RESPONSE_SCHEMA = {
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  const aiLimiter = createRateLimiter({ windowMs: 60_000, max: 30 });
+  app.use((req, res, next) => {
+    const isAi = req.path.startsWith('/api/') && !/^\/api\/(health|webhooks|creative-studio\/proxy-media)/.test(req.path);
+    if (isAi) aiLimiter(req, res, next);
+    else next();
+  });
 
   app.use(
     express.json({
@@ -3711,187 +3734,66 @@ Reglas estrictas:
   // Lead Intake Webhooks (Meta Lead Ads, WhatsApp Cloud API, Zapier/Make)
   // & Server-Side Conversion API Dispatch (Meta CAPI / GA4 Measurement Protocol)
   // =========================================================================
-  interface ServerWebhookQueuedLead {
-    id: string;
-    orgId: string;
-    sourcePlatform: 'meta_lead_ads' | 'whatsapp_cloud' | 'zapier_make' | 'simulacion';
-    channel: 'whatsapp' | 'instagram' | 'facebook' | 'formulario' | 'manual';
-    fullName: string;
-    email: string;
-    phone: string;
-    location: string;
-    declaredBudget: number;
-    messageSummary: string;
-    campaignId: string;
-    utmSource: string;
-    utmMedium: string;
-    utmCampaign: string;
-    utmContent: string;
-    fbclid: string;
-    gclid: string;
-    receivedAt: string;
-  }
-
-  const webhookLeadQueue = new Map<string, ServerWebhookQueuedLead[]>();
   const ORG_ID_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
-
-  function timingSafeEqualStr(a: string, b: string): boolean {
-    if (!a || !b) return false;
-    const bufA = Buffer.from(a, 'utf8');
-    const bufB = Buffer.from(b, 'utf8');
-    if (bufA.length !== bufB.length) return false;
-    return crypto.timingSafeEqual(bufA, bufB);
-  }
 
   function sha256Normalized(value: string): string {
     return crypto.createHash('sha256').update(value.trim().toLowerCase()).digest('hex');
   }
 
-  function pushToOrgWebhookQueue(orgId: string, entries: ServerWebhookQueuedLead[]) {
-    if (!webhookLeadQueue.has(orgId) && webhookLeadQueue.size >= 50) {
-      const oldestKey = webhookLeadQueue.keys().next().value;
-      if (oldestKey) webhookLeadQueue.delete(oldestKey);
-    }
-    const existing = webhookLeadQueue.get(orgId) || [];
-    const next = [...entries, ...existing].slice(0, 100);
-    webhookLeadQueue.set(orgId, next);
+  // En Cloud Run el disco se borra en cada reinicio: ahí la cola va siempre a Firestore.
+  const requestedStore = (process.env.LEAD_QUEUE_STORE || '').trim();
+  const serviceAccountJson = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim();
+  const leadQueueMode =
+    requestedStore === 'file' || requestedStore === 'firestore'
+      ? requestedStore
+      : process.env.K_SERVICE || serviceAccountJson
+        ? 'firestore'
+        : 'file';
+  let leadQueuePromise: Promise<LeadQueue> | null = null;
+  function getLeadQueue(): Promise<LeadQueue> {
+    leadQueuePromise ??= createLeadQueue({
+      mode: leadQueueMode,
+      projectId: firebaseConfig.projectId,
+      databaseId: FIRESTORE_DATABASE_ID,
+      serviceAccountJson,
+      filePath: process.env.LEAD_QUEUE_FILE || path.resolve(__dirname, '.data/lead-queue.json'),
+    }).catch((error) => {
+      leadQueuePromise = null;
+      throw error;
+    });
+    return leadQueuePromise;
   }
 
-  function normalizeInboundWebhookPayload(
-    orgId: string,
-    payload: unknown,
-    forcedPlatform?: ServerWebhookQueuedLead['sourcePlatform'],
-  ): ServerWebhookQueuedLead[] {
-    const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
-    const nowIso = new Date().toISOString();
-    const results: ServerWebhookQueuedLead[] = [];
+  const metaPageToken = () => (process.env.META_PAGE_ACCESS_TOKEN || '').trim();
 
-    // 1. WhatsApp Cloud API format
-    if (body.object === 'whatsapp_business_account' && Array.isArray(body.entry)) {
-      for (const entry of body.entry.slice(0, 10)) {
-        const eObj = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
-        const changes = Array.isArray(eObj.changes) ? eObj.changes : [];
-        for (const ch of changes.slice(0, 10)) {
-          const val = ((ch as Record<string, unknown>)?.value || {}) as Record<string, unknown>;
-          const contacts = Array.isArray(val.contacts) ? val.contacts : [];
-          const messages = Array.isArray(val.messages) ? val.messages : [];
-          const contactName = clampInput(
-            ((contacts[0] as Record<string, unknown>)?.profile as Record<string, unknown>)?.name,
-            120,
-          );
-          for (const msg of messages.slice(0, 10)) {
-            const mObj = (msg && typeof msg === 'object' ? msg : {}) as Record<string, unknown>;
-            const fromPhone = clampInput(mObj.from, 50);
-            const textBody = clampInput((mObj.text as Record<string, unknown>)?.body, 800);
-            results.push({
-              id: `whk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-              orgId,
-              sourcePlatform: forcedPlatform || 'whatsapp_cloud',
-              channel: 'whatsapp',
-              fullName: contactName || `Contacto WhatsApp ${fromPhone.slice(-4) || ''}`.trim(),
-              email: '',
-              phone: fromPhone,
-              location: '',
-              declaredBudget: 0,
-              messageSummary: textBody || 'Mensaje entrante vía WhatsApp Business.',
-              campaignId: '',
-              utmSource: 'whatsapp',
-              utmMedium: 'click_to_wa',
-              utmCampaign: '',
-              utmContent: '',
-              fbclid: '',
-              gclid: '',
-              receivedAt: nowIso,
-            });
-          }
-        }
-      }
+  /** Exige sesión y pertenencia activa a la organización de la URL. */
+  async function requireOrgAccess(
+    req: express.Request,
+    res: express.Response,
+    allowed: OrgRole[],
+  ): Promise<string | null> {
+    const verifiedUser = await verifyFirebaseBearerToken(req.headers.authorization);
+    if (!verifiedUser) {
+      res.status(401).json({ error: 'Sesión no autorizada.' });
+      return null;
     }
-
-    // 2. Meta Lead Ads (page leadgen) format
-    if (results.length === 0 && body.object === 'page' && Array.isArray(body.entry)) {
-      for (const entry of body.entry.slice(0, 10)) {
-        const eObj = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
-        const changes = Array.isArray(eObj.changes) ? eObj.changes : [];
-        for (const ch of changes.slice(0, 10)) {
-          const val = ((ch as Record<string, unknown>)?.value || {}) as Record<string, unknown>;
-          const fieldData = Array.isArray(val.field_data) ? val.field_data : [];
-          const map: Record<string, string> = {};
-          for (const item of fieldData) {
-            const f = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-            const k = clampInput(f.name, 64).toLowerCase();
-            const vals = Array.isArray(f.values) ? f.values : [];
-            if (k && vals[0]) map[k] = clampInput(vals[0], 240);
-          }
-          const fullName =
-            map.full_name ||
-            map.nombre_completo ||
-            `${map.first_name || ''} ${map.last_name || ''}`.trim() ||
-            'Prospecto Meta Lead Ads';
-          const budgetNum = Number((map.budget || map.capital || map.presupuesto || '0').replace(/[^\d.]/g, '')) || 0;
-          results.push({
-            id: `whk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            orgId,
-            sourcePlatform: forcedPlatform || 'meta_lead_ads',
-            channel: map.platform === 'ig' ? 'instagram' : 'facebook',
-            fullName,
-            email: clampInput(map.email || map.correo, 180).toLowerCase(),
-            phone: clampInput(map.phone_number || map.telefono || map.whatsapp, 50),
-            location: clampInput(map.city || map.ciudad || map.location, 120),
-            declaredBudget: Math.max(0, budgetNum),
-            messageSummary: clampInput(
-              map.message || map.consulta || `Lead instantáneo Meta ID ${clampInput(val.leadgen_id, 64)}`,
-              900,
-            ),
-            campaignId: clampInput(val.ad_id || val.form_id || '', 128),
-            utmSource: map.platform === 'ig' ? 'instagram' : 'facebook',
-            utmMedium: 'lead_ads',
-            utmCampaign: clampInput(val.form_id || '', 120),
-            utmContent: clampInput(val.ad_id || '', 120),
-            fbclid: '',
-            gclid: '',
-            receivedAt: nowIso,
-          });
-        }
-      }
+    const orgId = clampInput(req.params.orgId, 128);
+    if (!ORG_ID_PATTERN.test(orgId)) {
+      res.status(400).json({ error: 'Identificador de organización inválido.' });
+      return null;
     }
-
-    // 3. Generic JSON / Zapier / Make format
-    if (results.length === 0) {
-      const chRaw = clampInput(body.channel || body.utm_source || 'formulario', 40).toLowerCase();
-      const channel: ServerWebhookQueuedLead['channel'] = chRaw.includes('whatsapp')
-        ? 'whatsapp'
-        : chRaw.includes('instagram')
-        ? 'instagram'
-        : chRaw.includes('facebook')
-        ? 'facebook'
-        : chRaw.includes('manual')
-        ? 'manual'
-        : 'formulario';
-
-      results.push({
-        id: `whk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        orgId,
-        sourcePlatform: forcedPlatform || 'zapier_make',
-        channel,
-        fullName: ensureMinLen(body.fullName || body.name || body.senderName, 2, 'Contacto Webhook', 120),
-        email: clampInput(body.email, 180).toLowerCase(),
-        phone: clampInput(body.phone || body.whatsapp, 50),
-        location: clampInput(body.location || body.city, 120),
-        declaredBudget: Math.max(0, Number(body.declaredBudget || body.budget || 0) || 0),
-        messageSummary: clampInput(body.messageSummary || body.message || 'Consulta recibida vía webhook externo.', 900),
-        campaignId: clampInput(body.campaignId, 128),
-        utmSource: clampInput(body.utmSource || body.utm_source || channel, 80),
-        utmMedium: clampInput(body.utmMedium || body.utm_medium || 'webhook', 80),
-        utmCampaign: clampInput(body.utmCampaign || body.utm_campaign, 120),
-        utmContent: clampInput(body.utmContent || body.utm_content, 120),
-        fbclid: clampInput(body.fbclid, 160),
-        gclid: clampInput(body.gclid, 160),
-        receivedAt: nowIso,
-      });
+    const role = await getActiveOrgRole({
+      projectId: firebaseConfig.projectId,
+      databaseId: FIRESTORE_DATABASE_ID,
+      orgId,
+      uid: verifiedUser.uid,
+      idToken: (req.headers.authorization || '').slice('Bearer '.length).trim(),
+    });
+    if (!role || !allowed.includes(role)) {
+      res.status(403).json({ error: 'No tenés permiso sobre los leads de esta organización.' });
+      return null;
     }
-
-    return results;
+    return orgId;
   }
 
   app.get('/api/webhooks/leads/:orgId', (req, res) => {
@@ -3919,7 +3821,7 @@ Reglas estrictas:
     res.status(403).send('Verificación de webhook rechazada.');
   });
 
-  app.post('/api/webhooks/leads/:orgId', (req, res) => {
+  app.post('/api/webhooks/leads/:orgId', async (req, res) => {
     const orgId = clampInput(req.params.orgId, 128);
     if (!ORG_ID_PATTERN.test(orgId)) {
       res.status(400).json({ error: 'Identificador de organización inválido.' });
@@ -3956,95 +3858,85 @@ Reglas estrictas:
       return;
     }
 
-    const entries = normalizeInboundWebhookPayload(orgId, req.body);
-    pushToOrgWebhookQueue(orgId, entries);
-    res.json({
-      ok: true,
-      queuedCount: entries.length,
-      leadIds: entries.map((e) => e.id),
-    });
+    try {
+      const entries = await Promise.all(
+        normalizeWebhookPayload(orgId, req.body).map((lead) =>
+          enrichMetaLead(lead, { accessToken: metaPageToken(), graphVersion: META_GRAPH_VERSION }),
+        ),
+      );
+      const queue = await getLeadQueue();
+      await queue.add(entries);
+      res.json({ ok: true, queuedCount: entries.length, leadIds: entries.map((e) => e.id) });
+    } catch (error) {
+      // Sin confirmar: la plataforma reintenta y el lead no se pierde.
+      console.error('No se pudo guardar un lead entrante:', error);
+      res.status(500).json({ error: 'No se pudo guardar el lead. Reintentar.' });
+    }
   });
 
   app.get('/api/webhooks/leads/:orgId/pending', async (req, res) => {
     try {
-      const verifiedUser = await verifyFirebaseBearerToken(req.headers.authorization);
-      if (!verifiedUser) {
-        res.status(401).json({ error: 'Sesión no autorizada.' });
-        return;
-      }
+      const orgId = await requireOrgAccess(req, res, ['owner', 'admin', 'editor', 'viewer']);
+      if (!orgId) return;
 
-      const orgId = clampInput(req.params.orgId, 128);
-      if (!ORG_ID_PATTERN.test(orgId)) {
-        res.status(400).json({ error: 'Identificador de organización inválido.' });
-        return;
-      }
+      const queue = await getLeadQueue();
+      const pendingLeads = await Promise.all(
+        (await queue.list(orgId)).map(async (lead) => {
+          if (!lead.pendingMetaLeadId) return lead;
+          const enriched = await enrichMetaLead(lead, {
+            accessToken: metaPageToken(),
+            graphVersion: META_GRAPH_VERSION,
+          });
+          if (enriched !== lead) await queue.update(enriched);
+          return enriched;
+        }),
+      );
 
+      const isSet = (name: string) => Boolean((process.env[name] || '').trim());
       res.json({
-        pendingLeads: webhookLeadQueue.get(orgId) || [],
+        pendingLeads,
         configStatus: {
-          metaWebhookTokenConfigured: Boolean((process.env.META_WEBHOOK_VERIFY_TOKEN || '').trim()),
-          metaAppSecretConfigured: Boolean((process.env.META_APP_SECRET || '').trim()),
-          gelobWebhookTokenConfigured: Boolean((process.env.GELOB_WEBHOOK_TOKEN || '').trim()),
-          metaCapiConfigured: Boolean((process.env.META_CAPI_ACCESS_TOKEN || '').trim()),
-          ga4MpConfigured: Boolean((process.env.GA4_API_SECRET || '').trim()),
+          metaWebhookTokenConfigured: isSet('META_WEBHOOK_VERIFY_TOKEN'),
+          metaAppSecretConfigured: isSet('META_APP_SECRET'),
+          metaPageTokenConfigured: isSet('META_PAGE_ACCESS_TOKEN'),
+          gelobWebhookTokenConfigured: isSet('GELOB_WEBHOOK_TOKEN'),
+          metaCapiConfigured: isSet('META_CAPI_ACCESS_TOKEN'),
+          ga4MpConfigured: isSet('GA4_API_SECRET'),
         },
       });
     } catch (error) {
-      res.status(500).json({
-        error: error instanceof Error ? error.message : 'Error al consultar cola de webhooks.',
-      });
+      console.error('Error al consultar la cola de leads:', error);
+      res.status(500).json({ error: 'No se pudo consultar la cola de leads.' });
     }
   });
 
   app.post('/api/webhooks/leads/:orgId/ack', async (req, res) => {
     try {
-      const verifiedUser = await verifyFirebaseBearerToken(req.headers.authorization);
-      if (!verifiedUser) {
-        res.status(401).json({ error: 'Sesión no autorizada.' });
-        return;
-      }
-
-      const orgId = clampInput(req.params.orgId, 128);
-      if (!ORG_ID_PATTERN.test(orgId)) {
-        res.status(400).json({ error: 'Identificador de organización inválido.' });
-        return;
-      }
-
-      const ids = Array.isArray(req.body?.ids)
-        ? new Set((req.body.ids as unknown[]).map((i) => clampInput(i, 128)))
-        : new Set<string>();
-      const current = webhookLeadQueue.get(orgId) || [];
-      const remaining = current.filter((item) => !ids.has(item.id));
-      webhookLeadQueue.set(orgId, remaining);
-      res.json({ ok: true, remainingCount: remaining.length });
+      const orgId = await requireOrgAccess(req, res, ['owner', 'admin', 'editor']);
+      if (!orgId) return;
+      const ids = (Array.isArray(req.body?.ids) ? (req.body.ids as unknown[]) : [])
+        .map((id) => clampInput(id, 128))
+        .filter((id) => ORG_ID_PATTERN.test(id))
+        .slice(0, 200);
+      const queue = await getLeadQueue();
+      await queue.acknowledge(orgId, ids);
+      res.json({ ok: true, remainingCount: (await queue.list(orgId)).length });
     } catch (error) {
-      res.status(500).json({
-        error: error instanceof Error ? error.message : 'Error al confirmar sincronización.',
-      });
+      console.error('Error al confirmar leads importados:', error);
+      res.status(500).json({ error: 'No se pudo confirmar la importación.' });
     }
   });
 
   app.post('/api/webhooks/leads/:orgId/simulate', async (req, res) => {
     try {
-      const verifiedUser = await verifyFirebaseBearerToken(req.headers.authorization);
-      if (!verifiedUser) {
-        res.status(401).json({ error: 'Sesión no autorizada.' });
-        return;
-      }
-
-      const orgId = clampInput(req.params.orgId, 128);
-      if (!ORG_ID_PATTERN.test(orgId)) {
-        res.status(400).json({ error: 'Identificador de organización inválido.' });
-        return;
-      }
-
-      const entries = normalizeInboundWebhookPayload(orgId, req.body, 'simulacion');
-      pushToOrgWebhookQueue(orgId, entries);
-      res.json({ ok: true, pendingLeads: webhookLeadQueue.get(orgId) || [] });
+      const orgId = await requireOrgAccess(req, res, ['owner', 'admin', 'editor']);
+      if (!orgId) return;
+      const queue = await getLeadQueue();
+      await queue.add(normalizeWebhookPayload(orgId, req.body, 'simulacion'));
+      res.json({ ok: true, pendingLeads: await queue.list(orgId) });
     } catch (error) {
-      res.status(500).json({
-        error: error instanceof Error ? error.message : 'Error al simular entrada de webhook.',
-      });
+      console.error('Error al simular un webhook:', error);
+      res.status(500).json({ error: 'No se pudo simular la entrada.' });
     }
   });
 
@@ -4120,10 +4012,10 @@ Reglas estrictas:
           return;
         }
 
-        const targetUrl = `https://graph.facebook.com/v21.0/${pixelOrMeasurementId}/events?access_token=${encodeURIComponent(accessToken)}`;
+        const targetUrl = `https://graph.facebook.com/${META_GRAPH_VERSION}/${pixelOrMeasurementId}/events`;
         const upstream = await fetch(targetUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
           body: JSON.stringify(capiPayload),
         });
         const upstreamJson = await upstream.json().catch(() => ({}));
@@ -4962,7 +4854,10 @@ Y elegí audioMood: "none" | "corporate" | "energetic" | "minimal".`,
     }
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  // El argumento evita depender de NODE_ENV, que no se define igual en Windows.
+  const isProduction = process.env.NODE_ENV === 'production' || process.argv.includes('--production');
+  if (!isProduction) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

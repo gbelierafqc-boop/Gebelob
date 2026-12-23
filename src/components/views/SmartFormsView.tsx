@@ -202,7 +202,7 @@ export const SmartFormsView: React.FC<SmartFormsViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Etapa 3 · Formularios Inteligentes"
+        modulePhaseLabel="Formularios Inteligentes"
         moduleTitle="Formularios Inteligentes"
         moduleDescription="Diseñá formularios condicionales que validan datos de contacto, detectan spam o inconsistencias y filtran compradores según el capital mínimo obligatorio."
         onSignIn={onSignIn}
@@ -376,7 +376,7 @@ export const SmartFormsView: React.FC<SmartFormsViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Etapa 3 · Formularios condicionales y validación anti-curiosos (§9)
+            Formularios condicionales y validación anti-curiosos
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'

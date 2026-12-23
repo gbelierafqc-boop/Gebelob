@@ -1,3 +1,4 @@
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import React, { useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
@@ -225,7 +226,7 @@ export const MetaAdsWorkspaceView: React.FC<MetaAdsWorkspaceViewProps> = ({
   const checklist = [
     { label: 'Nombre de campaña definido', ok: config.campaignName.trim().length >= 3 },
     { label: 'Ubicación geográfica definida', ok: config.locations.trim().length >= 2 },
-    { label: 'Presupuesto diario mayor a 0', ok: Number(config.dailyBudget) > 0 },
+    { label: 'Presupuesto diario mayor a 0', ok: parseMoneyInput(config.dailyBudget) > 0 },
     { label: 'Título del anuncio cargado', ok: config.headline.trim().length >= 3 },
     { label: 'Método de captación elegido', ok: Boolean(config.leadCaptureType) },
     { label: 'Pixel o Conversions API verificado', ok: Boolean(config.pixelId) || config.capiConfigured, warning: true },
@@ -252,7 +253,7 @@ export const MetaAdsWorkspaceView: React.FC<MetaAdsWorkspaceViewProps> = ({
         channel,
         metaAccountId: config.adAccountId || 'pendiente_conexion',
         creativeId: legacyProps.adCreatives[0]?.id || '',
-        dailyBudget: Number(config.dailyBudget) || 0,
+        dailyBudget: parseMoneyInput(config.dailyBudget),
         currency: activeBlueprint?.product.currency ?? 'USD',
         linkedOpportunityId: activeBlueprint?.product.linkedOpportunityId || undefined,
         pixelOrConversionId: config.pixelId || undefined,
@@ -514,8 +515,8 @@ export const MetaAdsWorkspaceView: React.FC<MetaAdsWorkspaceViewProps> = ({
                     Presupuesto diario ({activeBlueprint?.product.currency ?? 'USD'})
                   </span>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={config.dailyBudget}
                     onChange={(e) => updateMeta({ dailyBudget: e.target.value })}
                     placeholder="Ej: 25"

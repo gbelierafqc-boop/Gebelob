@@ -1394,6 +1394,7 @@ export interface WebhookQueuedLead {
   fbclid: string;
   gclid: string;
   receivedAt: string;
+  pendingMetaLeadId?: string;
 }
 
 

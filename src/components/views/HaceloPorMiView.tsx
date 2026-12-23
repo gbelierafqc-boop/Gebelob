@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import { User } from 'firebase/auth';
 import {
   AlertCircle,
@@ -109,14 +110,7 @@ interface HaceloPorMiViewProps {
   onNavigateSection: (section: NavigationSectionId) => void;
 }
 
-const parseNumericInput = (raw: string): number | null => {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const digitsOnly = trimmed.replace(/[^\d]/g, '');
-  if (!digitsOnly) return null;
-  const parsed = Number(digitsOnly);
-  return Number.isFinite(parsed) ? parsed : null;
-};
+const parseNumericInput = (raw: string): number | null => parseMoneyInput(raw) || null;
 
 export const HaceloPorMiView: React.FC<HaceloPorMiViewProps> = ({
   user,

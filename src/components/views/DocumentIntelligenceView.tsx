@@ -1114,7 +1114,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                     <div className="flex items-center gap-2">
                       <Layers className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                        Clasificación jerárquica de Rubro y Subrubro (§32.2)
+                        Clasificación jerárquica de Rubro y Subrubro
                       </h3>
                     </div>
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -1295,7 +1295,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                   <div className="flex items-center gap-2">
                     <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                      Detección de contradicciones y datos faltantes (§32.9)
+                      Detección de contradicciones y datos faltantes
                     </h3>
                   </div>
 
@@ -1427,7 +1427,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                     <div className="flex items-center gap-2">
                       <RefreshCw className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                        Comparativa contra versión vigente e impacto (§32.10)
+                        Comparativa contra versión vigente e impacto
                       </h3>
                     </div>
 
@@ -1509,7 +1509,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                     <div className="flex items-center gap-2">
                       <DollarSign className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                        Desglose económico extraído (§32.4)
+                        Desglose económico extraído
                       </h3>
                     </div>
                     {activeRecord.economicExtraction.updatedDate && (
@@ -1849,7 +1849,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                 <div className="pt-6 border-t border-slate-200 dark:border-[#1e2d4a] space-y-4">
                   <div>
                     <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                      Trazabilidad: archivo y ubicación exacta de cada dato (§32.1)
+                      Trazabilidad: archivo y ubicación exacta de cada dato
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Cada cifra y requisito indica en qué documento, página, hoja de cálculo o diapositiva se encontró.
@@ -2131,7 +2131,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                   <div className="flex items-center gap-2">
                     <ClipboardList className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                      Formulario inteligente y filtros automáticos por valor (§32.5 - §32.6)
+                      Formulario inteligente y filtros automáticos por valor
                     </h3>
                   </div>
 
@@ -2301,7 +2301,7 @@ export const DocumentIntelligenceView: React.FC<DocumentIntelligenceViewProps> =
                 <div className="pt-6 border-t border-slate-200 dark:border-[#1e2d4a] space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                      Scoring adaptativo por tipo de venta (§32.7)
+                      Scoring adaptativo por tipo de venta
                     </h3>
                     <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
                       {formatAdaptiveScoringSummary(activeRecord.adaptiveScoringBlueprint)}

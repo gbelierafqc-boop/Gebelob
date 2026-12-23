@@ -85,7 +85,7 @@ export const MarketResearchView: React.FC<MarketResearchViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Fase 4 · Investigación de Mercado"
+        modulePhaseLabel="Investigación de Mercado"
         moduleTitle="Investigación de Mercado"
         moduleDescription="Relevá competidores, precios reales, demanda y oportunidades con búsqueda web verificable, separando datos comprobados de estimaciones analíticas."
         onSignIn={onSignIn}
@@ -162,7 +162,7 @@ export const MarketResearchView: React.FC<MarketResearchViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Fase 4 · Inteligencia competitiva con fuentes verificables
+            Inteligencia competitiva con fuentes verificables
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'

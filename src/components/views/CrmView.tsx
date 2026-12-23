@@ -208,7 +208,7 @@ export const CrmView: React.FC<CrmViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Etapa 4 · CRM Comercial de 13 Etapas (§18)"
+        modulePhaseLabel="CRM Comercial de 13 Etapas"
         moduleTitle="CRM Comercial"
         moduleDescription="Gestioná el ciclo completo de tus compradores potenciales: asignación por responsable, próximas acciones con alertas, etiquetas e historial de comunicaciones."
         onSignIn={onSignIn}
@@ -438,7 +438,7 @@ export const CrmView: React.FC<CrmViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Etapa 4 · CRM Comercial Completo (§18)
+            CRM Comercial Completo
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'
@@ -1266,7 +1266,7 @@ export const CrmView: React.FC<CrmViewProps> = ({
                       value={commNote}
                       onChange={(e) => setCommNote(e.target.value)}
                       placeholder="Resumen de lo conversado..."
-                      className="flex-1 rounded-lg border border-slate-300 dark:border-[#273859] bg-white dark:bg-[#070d1b] px-2.5 py-1.5 text-xs"
+                      className="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-[#273859] bg-white dark:bg-[#070d1b] px-2.5 py-1.5 text-xs"
                     />
                     <button
                       type="submit"

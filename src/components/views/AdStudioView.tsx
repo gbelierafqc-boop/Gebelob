@@ -275,7 +275,7 @@ export const AdStudioView: React.FC<AdStudioViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Fase 6 · Estrategia, Creativos, Landings y Franquicias"
+        modulePhaseLabel="Estrategia, Creativos, Landings y Franquicias"
         moduleTitle="Estudio Publicitario"
         moduleDescription="Armá estrategias multicanal, generá creatividades A/B con vista previa, diseñá landing pages conectadas a formularios inteligentes y procesá dossiers de franquicias."
         onSignIn={onSignIn}
@@ -973,7 +973,7 @@ export const AdStudioView: React.FC<AdStudioViewProps> = ({
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Fase 6 · Estrategia, Creativos A/B, Landings y Franquicias
+            Estrategia, Creativos A/B, Landings y Franquicias
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'

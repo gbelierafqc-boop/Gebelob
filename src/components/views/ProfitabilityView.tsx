@@ -1214,7 +1214,7 @@ export const ProfitabilityView: React.FC<ProfitabilityViewProps> = ({
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
               <BrainCircuit className="h-4 w-4" />
-              <span>Etapa 8 · Aprendizaje Continuo y Optimización Auditable</span>
+              <span>Aprendizaje Continuo y Optimización Auditable</span>
             </div>
             <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50">
               Detección de patrones reales y propuestas explicables

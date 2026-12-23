@@ -1231,7 +1231,7 @@ export const OrganizationSecurityView: React.FC<OrganizationSecurityViewProps> =
           <div className="px-6 py-4 border-b border-slate-200 dark:border-[#1e2d4a] flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
-                Suscripción SaaS, consumo y multi-moneda (Fase 10)
+                Suscripción SaaS, consumo y multi-moneda
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Moneda activa: {activeOrg.defaultCurrency} · Idioma: {activeOrg.defaultLanguage.toUpperCase()} · Descuento 15% en facturación anual

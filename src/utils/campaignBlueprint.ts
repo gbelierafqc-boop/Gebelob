@@ -1,3 +1,4 @@
+import { parseMoneyInput } from './moneyParsing';
 import { CurrencyCode, OpportunityRecord, OpportunityType } from '../types/gelob';
 
 export type BlueprintStageId =
@@ -586,7 +587,7 @@ export function evaluateBlueprintStages(blueprint: CampaignBlueprint): {
   const metaChecks = [
     { ok: blueprint.metaAds.campaignName.trim().length >= 3, missing: 'Nombre de campaña Meta' },
     { ok: blueprint.metaAds.locations.trim().length >= 2, missing: 'Ubicación de audiencia' },
-    { ok: Number(blueprint.metaAds.dailyBudget) > 0, missing: 'Presupuesto diario Meta' },
+    { ok: parseMoneyInput(blueprint.metaAds.dailyBudget) > 0, missing: 'Presupuesto diario Meta' },
     { ok: blueprint.metaAds.headline.trim().length >= 3, missing: 'Título del anuncio' },
     { ok: Boolean(blueprint.metaAds.leadCaptureType), missing: 'Método de captación' },
   ];
@@ -618,7 +619,7 @@ export function evaluateBlueprintStages(blueprint: CampaignBlueprint): {
   const googleChecks = [
     { ok: blueprint.googleAds.campaignName.trim().length >= 3, missing: 'Nombre de campaña Google' },
     { ok: blueprint.googleAds.locations.trim().length >= 2, missing: 'Ubicación geográfica' },
-    { ok: Number(blueprint.googleAds.dailyBudget) > 0, missing: 'Presupuesto diario Google' },
+    { ok: parseMoneyInput(blueprint.googleAds.dailyBudget) > 0, missing: 'Presupuesto diario Google' },
     {
       ok:
         blueprint.googleAds.campaignType === 'pmax' ||

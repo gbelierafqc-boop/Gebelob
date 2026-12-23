@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { parseMoneyInput } from '../../utils/moneyParsing';
 import { User } from 'firebase/auth';
 import {
   Briefcase,
@@ -93,12 +94,6 @@ function parseLines(text: string): string[] {
     .split(/\n|,|;/)
     .map((s) => s.trim())
     .filter(Boolean);
-}
-
-function parseNumericInput(val: string): number {
-  const cleaned = val.replace(/[^0-9.]/g, '');
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : 0;
 }
 
 export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
@@ -256,8 +251,8 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
     setSubSector(dossier.detectedSubSector || '');
     setLocationScope(dossier.territoryScope || '');
     setCurrency(dossier.currency);
-    const minCap = parseNumericInput(dossier.investmentMin);
-    const maxCap = parseNumericInput(dossier.investmentMax);
+    const minCap = parseMoneyInput(dossier.investmentMin);
+    const maxCap = parseMoneyInput(dossier.investmentMax);
     setInitialInvestment(String(minCap));
     setMandatoryMinimumCapital(String(minCap));
     setMaximumInvestment(String(maxCap > minCap ? maxCap : minCap));
@@ -283,9 +278,9 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
     setSubSector(goalDraft.customSectorName || '');
     setLocationScope(goalDraft.locationScope || '');
     setCurrency(goalDraft.currency || activeOrg?.defaultCurrency || 'USD');
-    const ticket = parseNumericInput(goalDraft.estimatedTicket);
-    const minB = parseNumericInput(goalDraft.budgetMin);
-    const maxB = parseNumericInput(goalDraft.budgetMax);
+    const ticket = parseMoneyInput(goalDraft.estimatedTicket);
+    const minB = parseMoneyInput(goalDraft.budgetMin);
+    const maxB = parseMoneyInput(goalDraft.budgetMax);
     setSalePrice(String(ticket));
     setInitialInvestment(String(minB || ticket));
     setMandatoryMinimumCapital(String(minB || ticket));
@@ -310,10 +305,10 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
           subSector: subSector.trim(),
           locationScope: locationScope.trim(),
           currency,
-          salePrice: Number(salePrice) || 0,
-          initialInvestment: Number(initialInvestment) || 0,
-          mandatoryMinimumCapital: Number(mandatoryMinimumCapital) || 0,
-          maximumInvestment: Number(maximumInvestment) || 0,
+          salePrice: parseMoneyInput(salePrice),
+          initialInvestment: parseMoneyInput(initialInvestment),
+          mandatoryMinimumCapital: parseMoneyInput(mandatoryMinimumCapital),
+          maximumInvestment: parseMoneyInput(maximumInvestment),
           additionalCosts: additionalCosts.trim(),
           setupCosts: setupCosts.trim(),
           operatingExpensesEstimated: operatingExpensesEstimated.trim(),
@@ -353,7 +348,7 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
         user={user}
         authReady={authReady}
         activeOrg={activeOrg}
-        modulePhaseLabel="Etapa 2 · Motor Comercial de Oportunidades"
+        modulePhaseLabel="Motor Comercial de Oportunidades"
         moduleTitle="Oportunidades y Ofertas"
         moduleDescription="Publicá productos, servicios, negocios y franquicias con su inversión inicial, capital mínimo obligatorio, financiación y requisitos."
         onSignIn={onSignIn}
@@ -367,7 +362,7 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Etapa 2 · Motor comercial multirrubro y catálogo de oportunidades
+            Motor comercial multirrubro y catálogo de oportunidades
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             {profileMode === 'emprendedor'
@@ -563,7 +558,7 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                   .filter((o) => o.status === 'activa')
                   .filter((o) => (buyerNeedsFinancing ? o.financingAvailable : true))
                   .map((opp) => {
-                    const capVal = parseNumericInput(buyerCapital);
+                    const capVal = parseMoneyInput(buyerCapital);
                     const compatible =
                       !buyerCapital.trim() || capVal >= opp.mandatoryMinimumCapital;
                     return (
@@ -785,8 +780,8 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                     Precio de venta
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     disabled={!canEdit}
                     value={salePrice}
                     onChange={(e) => setSalePrice(e.target.value)}
@@ -798,8 +793,8 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                     Inversión inicial
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     disabled={!canEdit}
                     value={initialInvestment}
                     onChange={(e) => setInitialInvestment(e.target.value)}
@@ -811,8 +806,8 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                     Capital mín. obligatorio
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     disabled={!canEdit}
                     value={mandatoryMinimumCapital}
                     onChange={(e) => setMandatoryMinimumCapital(e.target.value)}
@@ -824,8 +819,8 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
                     Inversión máxima / techo
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     disabled={!canEdit}
                     value={maximumInvestment}
                     onChange={(e) => setMaximumInvestment(e.target.value)}
